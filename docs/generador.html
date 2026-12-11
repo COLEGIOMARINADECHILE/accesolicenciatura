@@ -1,17 +1,17 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Generador de invitaciones · Licenciatura 2026</title>
+<title>Generador de invitaciones · Transición 2026</title>
 <style id="pgsize">@page{size:A4 landscape;margin:0}</style>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;background:#e9eef6;font:15px/1.4 system-ui,"Segoe UI",sans-serif;color:#102744}
-.bar{position:sticky;top:0;background:#102744;color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:5}
+html,body{margin:0;background:#efeaff;font:15px/1.4 system-ui,"Segoe UI",sans-serif;color:#1b1450}
+.bar{position:sticky;top:0;background:#1b1450;color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:5}
 .bar h1{font-size:16px;margin:0 12px 0 0}
 .bar input,.bar select,.bar button{font:inherit;padding:8px 12px;border-radius:8px;border:0}
-.bar button{background:#8db4f0;color:#102744;font-weight:700;cursor:pointer}
+.bar button{background:#b9a6ff;color:#1b1450;font-weight:700;cursor:pointer}
 .bar span{opacity:.8;font-size:13px}
 .hint{max-width:760px;margin:20px auto;padding:0 16px;font-size:14px}
 
@@ -26,12 +26,12 @@ html,body{margin:0;background:#e9eef6;font:15px/1.4 system-ui,"Segoe UI",sans-se
 #out.p4{--W:98mm;--H:138.2mm;--s:1;--pw:210mm;--ph:297mm;--cols:2;--rows:2}
 .page{position:relative;width:var(--pw);height:var(--ph);margin:12px auto;background:#fff;display:grid;grid-template-columns:repeat(var(--cols),var(--W));grid-template-rows:repeat(var(--rows),var(--H));gap:4mm;justify-content:center;align-content:center;box-shadow:0 2px 12px rgba(0,0,0,.2);page-break-after:always;break-after:page;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .card{position:relative;width:var(--W);height:var(--H);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.card::before{content:"";position:absolute;inset:-1.2mm;background:#f1f1ef url("fondo.jpg") center/cover no-repeat;z-index:0}
+.card::before{content:"";position:absolute;inset:-1.2mm;background:#faf7ff url("fondo.jpg") center/cover no-repeat;z-index:0}
 .card>*{z-index:1}
 .cuts{position:absolute;left:0;top:0;width:var(--pw);height:var(--ph);z-index:3;pointer-events:none}
-.qrbox{position:absolute;left:4.5%;top:85.2%;width:17.5%;height:12.4%;background:#fff;border-radius:calc(2.2mm*var(--s));padding:calc(1.6mm*var(--s));box-shadow:0 0 0 .25mm rgba(16,39,68,.25)}
+.qrbox{position:absolute;left:4.5%;top:85.2%;width:17.5%;height:12.4%;background:#fff;border-radius:calc(2.2mm*var(--s));padding:calc(1.6mm*var(--s));box-shadow:0 0 0 .25mm rgba(27,20,80,.25)}
 .qrbox svg{display:block;width:100%;height:100%}
-.info{position:absolute;left:25.5%;top:92.6%;font-family:Georgia,"Times New Roman",serif;color:#102744;line-height:1.3;white-space:nowrap}
+.info{position:absolute;left:25.5%;top:92.6%;font-family:Georgia,"Times New Roman",serif;color:#1b1450;line-height:1.3;white-space:nowrap}
 .info b{display:block;font-size:calc(3mm*var(--s));letter-spacing:calc(.2mm*var(--s))}
 .info span{display:block;font-size:calc(2.3mm*var(--s));letter-spacing:calc(.12mm*var(--s))}
 .empty::before{display:none}

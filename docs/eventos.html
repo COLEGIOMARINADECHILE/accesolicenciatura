@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ceremonias · Colegio Marina de Chile</title>
+<link rel="stylesheet" href="eventos.css"><script src="config.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script><script defer src="eventos.js"></script></head>
+<body><header><img src="logo.png" alt=""><span>Colegio Marina de Chile<br><small>Concepción</small></span><a href="index.html">Volver al panel</a></header>
+<main><h1>Ceremonias e invitaciones</h1><p id="status" role="status" aria-live="polite"></p>
+<form id="login"><label>PIN personal<input id="pin" type="password" required></label><button>Ingresar</button></form>
+<div id="desk" hidden><nav><label>Ceremonias guardadas<select id="events"></select></label><button id="create" hidden>Nuevo evento</button></nav>
+<div class="layout"><div><form id="editor" hidden><h2>Datos de la ceremonia</h2>
+<label>Tipo de ceremonia<input id="type" maxlength="100" required value="Ceremonia de transición de 8° básico"></label>
+<div class="pair"><label>Día<input id="day" type="date" required></label><label>Hora<input id="time" type="time" required></label></div>
+<label>Lugar<input id="place" maxlength="160" required></label><button>Guardar ceremonia</button></form>
+<form id="issue" hidden><h2>Crear invitaciones</h2><label>Estudiantes<textarea id="people" rows="4" required placeholder="8A01; Nombre del estudiante"></textarea></label>
+<small>Una línea por estudiante, con su código único y su nombre separados por punto y coma.</small>
+<label>Invitaciones por estudiante<input id="count" type="number" value="5" min="1" max="20" required></label><button>Generar invitaciones</button></form>
+<form id="check" hidden><h2>Control de ingreso</h2><label>Código de invitación<input id="code" required autocomplete="off" placeholder="EV-…"></label><button id="register">Registrar ingreso</button> <button type="button" class="secondary" id="camera">Leer QR</button><video id="video" playsinline muted hidden></video><p id="result" role="status"></p></form></div>
+<div><article id="preview" class="ticket"><img src="logo.png" alt=""><small>Colegio Marina de Chile</small><h2 id="pType"></h2><div class="rule"></div><p id="pDate"></p><strong id="pPlace"></strong></article>
+<section id="report" hidden><h2>Asistencia del evento</h2><p id="metric"></p><small>Invitados que ingresaron divididos por estudiantes con invitaciones emitidas, incluidos quienes registran cero ingresos.</small><div class="actions"><button id="refresh" class="secondary">Actualizar</button><button id="print">Imprimir invitaciones / PDF</button></div>
+<table><thead><tr><th>Estudiante</th><th>Emitidas</th><th>Ingresos</th></tr></thead><tbody id="rows"></tbody></table></section></div></div></div></main><div id="paper"></div></body></html>

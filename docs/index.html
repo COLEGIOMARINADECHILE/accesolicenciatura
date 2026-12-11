@@ -3,32 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1f3a">
+<meta name="theme-color" content="#1b1450">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Licenciatura 2026">
+<meta name="apple-mobile-web-app-title" content="Transición 2026">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Control de acceso · Licenciatura</title>
+<title>Control de acceso · Transición 2026</title>
 <style>
 :root{
-  --bg:#eef3fa; --card:#ffffff; --ink:#0f2440; --muted:#5b6b82; --line:#dde6f2;
-  --brand:#2f5fa7; --navy:#0b1f3a; --gold:#e0b24c;
+  --bg:#f4f0ff; --card:#ffffff; --ink:#1c1546; --muted:#5a5380; --line:#ddd6f5;
+  --brand:#6247d9; --navy:#1b1450; --gold:#ff9f43;
   --ok:#15803d; --okbg:#dcfce7; --warn:#b45309; --warnbg:#fef3c7; --bad:#b91c1c; --badbg:#fee2e2;
-  --shadow:0 1px 2px rgba(11,31,58,.06),0 8px 24px rgba(11,31,58,.07);
+  --shadow:0 1px 2px rgba(27,20,80,.06),0 8px 24px rgba(27,20,80,.07);
 }
 @media (prefers-color-scheme:dark){
-  :root{ --bg:#08111f; --card:#10213a; --ink:#eaf1fb; --muted:#9db0c9; --line:#213655; --brand:#8db4f0; --okbg:#0f3a22; --warnbg:#3d2f0a; --badbg:#451616; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); }
+  :root{ --bg:#0f0b2a; --card:#1a1446; --ink:#f1edff; --muted:#b8aee6; --line:#2e2766; --brand:#b9a6ff; --okbg:#0f3a22; --warnbg:#3d2f0a; --badbg:#451616; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
 [hidden]{display:none!important}
 
 /* ───── Acceso ───── */
-#login{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 22px;text-align:center;color:#fff;position:relative;overflow:hidden;
-  background:radial-gradient(900px 500px at 50% -10%,rgba(141,180,240,.45),transparent 60%),linear-gradient(160deg,#0b1f3a 0%,#163a6b 55%,#2f5fa7 100%)}
+#login{overflow-y:auto!important;justify-content:safe center!important;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 22px;text-align:center;color:#fff;position:relative;overflow:hidden;
+  background:radial-gradient(900px 500px at 50% -10%,rgba(185,166,255,.45),transparent 60%),linear-gradient(160deg,#1b1450 0%,#3a2790 55%,#6247d9 100%)}
 #login .bf{position:absolute;opacity:.5;animation:float 7s ease-in-out infinite}
 #login .bf svg{width:100%;height:100%}
 @keyframes float{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-16px) rotate(calc(var(--r,0deg) + 6deg))}}
@@ -37,14 +37,14 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui
 .lcard .logo{width:112px;height:auto;display:block;margin:-74px auto 0;background:#fff;border-radius:18px;padding:9px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .pinrow{position:relative}
 #pin{padding-right:70px}
-#togglePin{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:rgba(11,31,58,.08);color:#0b1f3a;padding:6px 10px;font-size:12px;border-radius:9px}
+#togglePin{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:rgba(27,20,80,.08);color:#1b1450;padding:6px 10px;font-size:12px;border-radius:9px}
 .lcard small{display:block;letter-spacing:3px;font-size:11px;opacity:.8;margin-top:14px}
 .lcard h1{font-family:Georgia,serif;font-size:28px;margin:4px 0 2px;font-weight:700}
 .lcard p{margin:0 0 18px;opacity:.85;font-size:14px}
-#pin{width:100%;text-align:center;font-size:22px;letter-spacing:3px;font-weight:700;padding:14px 10px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.95);color:#0b1f3a}
-#pin::placeholder{letter-spacing:4px;font-size:16px;font-weight:500;color:#8aa0bd}
+#pin{width:100%;text-align:center;font-size:22px;letter-spacing:3px;font-weight:700;padding:14px 10px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.95);color:#1b1450}
+#pin::placeholder{letter-spacing:4px;font-size:16px;font-weight:500;color:#9a90c9}
 #pin:focus{outline:3px solid var(--gold);border-color:transparent}
-#btnLogin{width:100%;margin-top:14px;padding:15px;font-size:17px;border-radius:14px;background:linear-gradient(180deg,#f2cf79,#d9a53a);color:#2a1d00;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+#btnLogin{width:100%;margin-top:14px;padding:15px;font-size:17px;border-radius:14px;background:linear-gradient(180deg,#ffd08a,#f2811d);color:#2a1d00;box-shadow:0 8px 20px rgba(0,0,0,.3)}
 #loginMsg{min-height:22px;margin:10px 0 0;font-size:14px;color:#ffd2d2}
 .lfoot{margin-top:16px;font-size:12px;opacity:.7}
 .lfoot a{color:#fff;text-decoration:underline;cursor:pointer}
@@ -52,12 +52,12 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui
 /* ───── App ───── */
 body.in{overflow:hidden}
 #app{display:flex;flex-direction:column;height:var(--vh,100dvh)}
-header{background:linear-gradient(135deg,#0b1f3a,#1d4a86);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:10px;flex:none;position:relative;z-index:5;box-shadow:0 4px 18px rgba(11,31,58,.35)}
+header{background:linear-gradient(135deg,#1b1450,#4a2fb0);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:10px;flex:none;position:relative;z-index:5;box-shadow:0 4px 18px rgba(27,20,80,.35)}
 header img{height:44px;width:auto;background:#fff;border-radius:9px;padding:3px 5px;flex:none}
 header .tt{min-width:0;flex:1}
 header h1{font-size:15.5px;margin:0;font-weight:700;letter-spacing:.2px}
 header small{display:block;opacity:.9;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.role{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:rgba(224,178,76,.95);color:#2a1d00;margin-left:6px;vertical-align:1px}
+.role{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:rgba(255,159,67,.95);color:#2a1d00;margin-left:6px;vertical-align:1px}
 .role.f{background:rgba(255,255,255,.2);color:#fff}
 .dot{width:11px;height:11px;border-radius:50%;background:#94a3b8;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
 .dot.on{background:#4ade80}.dot.err{background:#f87171}
@@ -85,22 +85,22 @@ nav button.active::before{content:"";position:absolute;top:0;width:34px;height:3
 .scanwrap{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:1/1;width:max(190px,min(100%,calc(var(--vh,100dvh) - 500px)));max-width:100%;margin:0 auto}
 #reader{position:absolute;inset:0;width:100%;height:100%;background:#000}
 #reader video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#qbadge{background:#e0b24c;color:#2a1d00;font-size:11px;font-weight:700;border-radius:99px;padding:3px 8px;flex:none}
+#qbadge{background:#ff9f43;color:#2a1d00;font-size:11px;font-weight:700;border-radius:99px;padding:3px 8px;flex:none}
 .scanwrap .c{position:absolute;width:38px;height:38px;border:4px solid var(--gold);pointer-events:none;border-radius:6px;z-index:2}
 .c.tl{top:18px;left:18px;border-right:0;border-bottom:0}.c.tr{top:18px;right:18px;border-left:0;border-bottom:0}
 .c.bl{bottom:18px;left:18px;border-right:0;border-top:0}.c.br{bottom:18px;right:18px;border-left:0;border-top:0}
-.idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#cfe0f7;font-size:14px;background:linear-gradient(160deg,#0b1f3a,#1d4a86);pointer-events:none;z-index:1}
+.idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#e0d8ff;font-size:14px;background:linear-gradient(160deg,#1b1450,#4a2fb0);pointer-events:none;z-index:1}
 .idle svg{width:54px;height:54px;opacity:.9}
 .row{display:flex;gap:8px}.row>*{flex:1}.row>button{flex:none}
 .mini{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
 .muted{color:var(--muted);font-size:13px}
 .bar{height:11px;background:var(--line);border-radius:99px;overflow:hidden}
-.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#5fa0ff);border-radius:99px;transition:width .6s}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#a78bfa);border-radius:99px;transition:width .6s}
 .strip{display:flex;align-items:center;gap:12px}
 .strip .big{font-size:26px;font-weight:800;line-height:1;letter-spacing:-1px}
 
 /* panel */
-.hero{background:radial-gradient(500px 220px at 90% -20%,rgba(141,180,240,.45),transparent 60%),linear-gradient(135deg,#0b1f3a,#1d4a86 70%,#2f5fa7);color:#fff;border:0;display:flex;align-items:center;gap:16px;padding:18px}
+.hero{background:radial-gradient(500px 220px at 90% -20%,rgba(185,166,255,.45),transparent 60%),linear-gradient(135deg,#1b1450,#4a2fb0 70%,#6247d9);color:#fff;border:0;display:flex;align-items:center;gap:16px;padding:18px}
 .ring{position:relative;width:118px;height:118px;flex:none}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .tr{stroke:rgba(255,255,255,.18)}
@@ -114,14 +114,14 @@ nav button.active::before{content:"";position:absolute;top:0;width:34px;height:3
 .hero .nums{flex:1;min-width:0}
 .hero .pct{order:2;font-size:44px;font-weight:800;letter-spacing:-1px;flex:none}
 .herobar{height:8px;background:rgba(255,255,255,.2);margin-top:10px}
-.herobar>i{background:linear-gradient(90deg,#f2cf79,#5fa0ff)!important}
+.herobar>i{background:linear-gradient(90deg,#ffd08a,#a78bfa)!important}
 .sala svg{width:100%;height:auto;display:block}
 .seat{stroke-width:.6;transition:fill .5s,stroke .5s;cursor:pointer}
 .s0{fill:var(--line);stroke:none}
-.se{fill:rgba(224,178,76,.28);stroke:#e0b24c}
-.sE{fill:#e0b24c;stroke:#b8862a}
-.sa{fill:rgba(47,95,167,.22);stroke:var(--brand)}
-.sA{fill:var(--brand);stroke:#1d4a86}
+.se{fill:rgba(255,159,67,.28);stroke:#ff9f43}
+.sE{fill:#ff9f43;stroke:#c2610d}
+.sa{fill:rgba(98,71,217,.22);stroke:var(--brand)}
+.sA{fill:var(--brand);stroke:#4a2fb0}
 .seat.pop{transform-box:fill-box;transform-origin:center;animation:popseat 1s ease}
 @keyframes popseat{0%{transform:scale(2.6)}60%{transform:scale(.9)}100%{transform:scale(1)}}
 .rl{font-size:5.2px;fill:var(--muted);dominant-baseline:middle;font-family:Georgia,serif}
@@ -129,8 +129,8 @@ nav button.active::before{content:"";position:absolute;top:0;width:34px;height:3
 .stt{font-size:6px;fill:#fff;letter-spacing:2px;font-weight:700}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:10px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1.5px solid transparent}
-.lg-E{background:#e0b24c;border-color:#b8862a}.lg-e{background:rgba(224,178,76,.28);border-color:#e0b24c}.lg-A{background:var(--brand);border-color:#1d4a86}.lg-a{background:rgba(47,95,167,.22);border-color:var(--brand)}
-#ov .vipbadge{display:inline-block;background:linear-gradient(180deg,#f2cf79,#d9a53a);color:#2a1d00;font-weight:800;letter-spacing:2px;padding:7px 18px;border-radius:99px;font-size:15px;margin:10px 0 6px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.lg-E{background:#ff9f43;border-color:#c2610d}.lg-e{background:rgba(255,159,67,.28);border-color:#ff9f43}.lg-A{background:var(--brand);border-color:#4a2fb0}.lg-a{background:rgba(98,71,217,.22);border-color:var(--brand)}
+#ov .vipbadge{display:inline-block;background:linear-gradient(180deg,#ffd08a,#f2811d);color:#2a1d00;font-weight:800;letter-spacing:2px;padding:7px 18px;border-radius:99px;font-size:15px;margin:10px 0 6px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #ov .nm.big{font-size:clamp(28px,6vh,40px);line-height:1.15}
 #ov .cargo{background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);border-radius:16px;padding:10px 18px;font-size:clamp(21px,4.6vh,30px);font-weight:700;margin-top:10px;line-height:1.2;overflow-wrap:anywhere}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
@@ -141,7 +141,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:34px;height:3
 .course{margin:14px 0}
 .course b{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px;gap:8px}
 .course .bar{height:13px}
-.course:nth-child(3n+1) .bar>i{background:linear-gradient(90deg,#2f5fa7,#5fa0ff)}
+.course:nth-child(3n+1) .bar>i{background:linear-gradient(90deg,#6247d9,#a78bfa)}
 .course:nth-child(3n+2) .bar>i{background:linear-gradient(90deg,#0f766e,#34d399)}
 .course:nth-child(3n) .bar>i{background:linear-gradient(90deg,#b45309,#fbbf24)}
 .log{list-style:none;margin:0;padding:0}
@@ -162,11 +162,11 @@ nav button.active::before{content:"";position:absolute;top:0;width:34px;height:3
 .student.open .detail{display:block}
 .detail table{width:100%;border-collapse:collapse}
 .detail td{padding:6px 4px;border-top:1px solid var(--line)}
-.vip{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.5px;padding:2px 7px;border-radius:99px;background:rgba(224,178,76,.25);color:#8a6410;margin-left:6px;vertical-align:1px}
+.vip{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.5px;padding:2px 7px;border-radius:99px;background:rgba(255,159,67,.25);color:#8a6410;margin-left:6px;vertical-align:1px}
 .fun{padding:12px 0;border-bottom:1px solid var(--line)}
 .fun:last-child{border:0}
 .fun .h{display:flex;gap:10px;align-items:center}
-.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--brand),#0b1f3a);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--brand),#1b1450);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
 .fun .n{font-weight:650;font-size:15px}
 .fun .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
 .pinview{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;background:var(--bg);padding:2px 8px;border-radius:7px;cursor:pointer}
@@ -191,7 +191,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:34px;height:3
 #ov.show{display:flex;animation:pop .2s ease}
 @keyframes pop{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 #ov.ok{background:radial-gradient(circle at 50% 30%,#22c55e,#15803d 70%)}#ov.dup{background:radial-gradient(circle at 50% 30%,#f59e0b,#b45309 70%)}#ov.bad{background:radial-gradient(circle at 50% 30%,#ef4444,#991b1b 70%)}
-#ov.wait{background:radial-gradient(circle at 50% 30%,#2f5fa7,#0b1f3a 75%)}
+#ov.wait{background:radial-gradient(circle at 50% 30%,#6247d9,#1b1450 75%)}
 #ov .lbl{font-size:13px;letter-spacing:2.5px;opacity:.9;margin:10px 0 0}
 #ov .small{font-size:14px;opacity:.9}
 .spin{width:70px;height:70px;border:7px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:rot .8s linear infinite;margin-bottom:6px}
@@ -204,7 +204,7 @@ nav button.active::before{content:"";position:absolute;top:0;width:34px;height:3
 #ov .pips{justify-content:center;margin:14px 0}
 #ov .pip{width:34px;height:34px;border-color:rgba(255,255,255,.6);color:#fff;font-size:15px}
 #ov .pip.in{background:#fff;color:#15803d;border-color:#fff}
-#ov button{margin-top:16px;background:#fff;color:#0b1f3a;padding:14px 30px;font-size:18px}
+#ov button{margin-top:16px;background:#fff;color:#1b1450;padding:14px 30px;font-size:18px}
 #ov button.undo{margin-top:10px;background:transparent;color:#fff;border:2px solid rgba(255,255,255,.8);font-size:16px;padding:10px 20px}
 #ovX{display:none;position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:30;width:46px;height:46px;padding:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;border:1.5px solid rgba(255,255,255,.55);place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #ov.show~#ovX{display:grid}
@@ -225,14 +225,14 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 label.pq{display:flex;gap:10px;align-items:center;margin:6px 0;color:var(--ink);font-size:15px}label.pq input{width:auto}
 .asigrow{display:none;margin-top:8px;gap:6px;flex-direction:column}.asigrow.on{display:flex}.asigrow input{padding:9px;font-size:14px}
 .sf{fill:rgba(15,157,138,.1);stroke:#0f9d8a;stroke-dasharray:2 1.2}
-.so{fill:rgba(224,178,76,.12);stroke:#e0b24c;stroke-dasharray:2 1.2}
+.so{fill:rgba(255,159,67,.12);stroke:#ff9f43;stroke-dasharray:2 1.2}
 .seat.mk{stroke:#0f9d8a;stroke-width:1.6;stroke-dasharray:2 1.2}
 .seat.sel{fill:#16a34a;stroke:#fff;stroke-width:1.6}
 .legend .lg-m{background:rgba(15,157,138,.1);border:2px dashed #0f9d8a}
-.legend .lg-C{background:#0f9d8a;border-color:#0a6e61}.legend .lg-E{background:#e0b24c;border-color:#b8862a}.legend .lg-A{background:var(--brand);border-color:#1d4a86}
+.legend .lg-C{background:#0f9d8a;border-color:#0a6e61}.legend .lg-E{background:#ff9f43;border-color:#c2610d}.legend .lg-A{background:var(--brand);border-color:#4a2fb0}
 .vip.fn{background:rgba(15,157,138,.18);color:#0a6e61}
 #ov .vipbadge.fn{background:linear-gradient(180deg,#5eead4,#0f9d8a);color:#04302a}
-#pickmap{position:fixed;inset:0;z-index:50;background:rgba(8,17,31,.65);display:flex;align-items:flex-end;justify-content:center}
+#pickmap{position:fixed;inset:0;z-index:50;background:rgba(15,11,42,.65);display:flex;align-items:flex-end;justify-content:center}
 #pickmap .pm{background:var(--card);width:100%;max-width:640px;max-height:94%;overflow:auto;border-radius:20px 20px 0 0;padding:16px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom))}
 #pickmap svg{width:100%;height:auto;display:block}
 .wave{fill:none;stroke:var(--ink);stroke-width:1.6;opacity:.85;stroke-linecap:round}
@@ -240,11 +240,11 @@ label.pq{display:flex;gap:10px;align-items:center;margin:6px 0;color:var(--ink);
 .sg{fill:#ec4899;stroke:#be185d}
 .sc{fill:rgba(15,157,138,.25);stroke:#0f9d8a}
 .sC{fill:#0f9d8a;stroke:#0a6e61}
-.seat.rsv{stroke:#d9a53a;stroke-width:1.8}
-.legend .lg-g{background:#ec4899;border-color:#be185d}.legend .lg-r{background:transparent;border:2px solid #d9a53a}
+.seat.rsv{stroke:#f2811d;stroke-width:1.8}
+.legend .lg-g{background:#ec4899;border-color:#be185d}.legend .lg-r{background:transparent;border:2px solid #f2811d}
 .pk{display:flex;gap:6px}.pk select{flex:1;min-width:0;padding:8px;font-size:14px}
 .seatrow{display:none;margin-top:8px;gap:6px;flex-direction:column}.seatrow.on{display:flex}
-#ov .butaca{background:#fff;color:#0b1f3a;border-radius:16px;padding:12px 20px;margin-top:14px;font-size:13px;letter-spacing:2px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#ov .butaca{background:#fff;color:#1b1450;border-radius:16px;padding:12px 20px;margin-top:14px;font-size:13px;letter-spacing:2px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 #ov .butaca b{display:block;letter-spacing:0;font-size:clamp(20px,4.4vh,28px);margin-top:4px}
 /* resultado de escaneo: todo visible, botones siempre a la vista */
 #ov{top:0;left:0;right:0;bottom:auto;height:var(--vh,100dvh);padding:0;overflow:hidden;justify-content:flex-start}
@@ -263,7 +263,7 @@ label.pq{display:flex;gap:10px;align-items:center;margin:6px 0;color:var(--ink);
 #ov .pip{width:30px;height:30px;font-size:13px}
 #ov button{margin-top:0;padding:12px 28px;font-size:17px}
 #ov button.undo{padding:9px 18px;font-size:15px}
-#ov.info{background:radial-gradient(circle at 50% 30%,#3b82f6,#1e3a8a 72%)}
+#ov.info{background:radial-gradient(circle at 50% 30%,#7c5cf0,#2d1f7a 72%)}
 .vchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.vchips button{flex:1 1 auto}
 .guia{margin:10px 0;display:grid;gap:7px}
 .guia div{background:color-mix(in srgb,var(--brand) 8%,var(--card));border-left:4px solid var(--gold);border-radius:10px;padding:8px 10px;font-size:14.5px;line-height:1.35}
@@ -298,56 +298,80 @@ label.pq{display:flex;gap:10px;align-items:center;margin:6px 0;color:var(--ink);
 .envio{display:inline-block;margin-top:5px;padding:4px 11px;border-radius:99px;font-size:12.5px;font-weight:700}
 .envio.env{background:var(--okbg);color:var(--ok)}.envio.pend{background:var(--warnbg);color:var(--warn)}.envio.sin{background:var(--line);color:var(--muted)}
 .envres{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.envres .envio{margin:0}
-.invcard[data-st="env"]{border-left-color:#22c55e}.invcard[data-st="pend"]{border-left-color:#f59e0b}.invcard[data-st="sin"]{border-left-color:#9aa8bd}.invcard[data-st="comp"]{border-left-color:#f59e0b}.invcard[data-st="libre"]{border-left-color:#22c55e}
+.invcard[data-st="env"]{border-left-color:#22c55e}.invcard[data-st="pend"]{border-left-color:#f59e0b}.invcard[data-st="sin"]{border-left-color:#a29cc4}.invcard[data-st="comp"]{border-left-color:#f59e0b}.invcard[data-st="libre"]{border-left-color:#22c55e}
 .extstats{display:flex;gap:8px;margin:8px 0}.extstats .t{flex:1;border-radius:12px;padding:8px 6px;text-align:center;font-size:12px;font-weight:600;color:#fff;line-height:1.2}
 .extstats .t b{display:block;font-size:28px;line-height:1.1}.extstats .t span{display:block}
-.extstats .libre{background:linear-gradient(135deg,#15803d,#22c55e)}.extstats .comp{background:linear-gradient(135deg,#b45309,#f59e0b)}.extstats .tot{background:linear-gradient(135deg,#1d4a86,#2f6fc4)}
+.extstats .libre{background:linear-gradient(135deg,#15803d,#22c55e)}.extstats .comp{background:linear-gradient(135deg,#b45309,#f59e0b)}.extstats .tot{background:linear-gradient(135deg,#4a2fb0,#7c5cf0)}
+.lcursos{position:relative;display:flex;gap:14px;margin-top:26px;width:100%;max-width:380px}
+.lc{position:relative;flex:1;aspect-ratio:4/3;border-radius:20px;overflow:hidden;border:3px solid rgba(255,255,255,.9);box-shadow:0 14px 34px rgba(0,0,0,.4);background:linear-gradient(135deg,#ff9f43,#ff6b8b)}
+.lc img{display:block;width:100%;height:100%;object-fit:cover}
+.lc span{position:absolute;left:8px;bottom:8px;background:rgba(27,20,80,.82);color:#fff;font-weight:800;padding:3px 13px;border-radius:99px;font-size:14px}
+.lc.sinfoto img,.ft.sinfoto img{display:none}
+.lc.sinfoto::before,.ft.sinfoto::before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;font:700 54px Georgia,serif;color:rgba(255,255,255,.92);padding-bottom:18px}
+.ftiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ft{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#ff9f43,#6247d9);box-shadow:var(--shadow)}
+.ft img{display:block;width:100%;height:100%;object-fit:cover}
+.ft .fi{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 9px;background:linear-gradient(180deg,transparent,rgba(27,20,80,.92));color:#fff;font-size:12px}
+.ft .fi b{display:block;font-size:17px}.ft .fi .bar{height:8px;margin-top:5px;background:rgba(255,255,255,.28)}
+.cph{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:2px solid var(--gold)}
 .cursohd{margin:16px 2px 6px;font-size:15px;color:var(--brand)}
 .editfun{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
 .agrad .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .agrad input.rut{margin-top:6px}
-#mailprev{position:fixed;inset:0;z-index:80;background:rgba(8,17,31,.7);display:flex;align-items:center;justify-content:center;padding:10px}
+#mailprev{position:fixed;inset:0;z-index:80;background:rgba(15,11,42,.7);display:flex;align-items:center;justify-content:center;padding:10px}
 #mailprev .mp{background:var(--card);border-radius:16px;width:100%;max-width:680px;height:calc(var(--vh,100dvh) - 20px);display:flex;flex-direction:column;padding:12px;gap:8px}
 #mailprev iframe{flex:1;min-height:0;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
 .cuenta{height:9px;background:var(--line);border-radius:9px;overflow:hidden}.cuenta i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e);transition:width 1s linear}
 #mailprev .mh{font-size:13px;line-height:1.4}
 /* ───── Tema más vivo ───── */
-:root{--muted:#46587a;--line:#d0dcee;--shadow:0 2px 4px rgba(11,31,58,.07),0 14px 32px rgba(29,74,134,.14)}
-@media (prefers-color-scheme:dark){:root{--muted:#a9bddb;--line:#26406a;--shadow:0 2px 4px rgba(0,0,0,.45),0 14px 32px rgba(0,0,0,.4)}}
-html,body{background:radial-gradient(900px 480px at 105% -8%,rgba(95,160,255,.30),transparent 62%),radial-gradient(760px 460px at -12% 38%,rgba(224,178,76,.20),transparent 60%),var(--bg);background-attachment:fixed}
+:root{--muted:#4a4577;--line:#d9d0f5;--shadow:0 2px 4px rgba(27,20,80,.07),0 14px 32px rgba(74,47,176,.14)}
+@media (prefers-color-scheme:dark){:root{--muted:#bdb4e8;--line:#2e2766;--shadow:0 2px 4px rgba(0,0,0,.45),0 14px 32px rgba(0,0,0,.4)}}
+html,body{background:radial-gradient(900px 480px at 105% -8%,rgba(167,139,250,.30),transparent 62%),radial-gradient(760px 460px at -12% 38%,rgba(255,159,67,.20),transparent 60%),var(--bg);background-attachment:fixed}
 main{background:transparent}
-header{background:linear-gradient(135deg,#0a1b34 0%,#1d4a86 60%,#2f6fc4 100%);border-bottom:3px solid var(--gold)}
-.card{border:1px solid rgba(47,95,167,.16);box-shadow:var(--shadow);border-radius:20px}
+header{background:linear-gradient(135deg,#150f3f 0%,#4a2fb0 60%,#7c5cf0 100%);border-bottom:3px solid var(--gold)}
+.card{border:1px solid rgba(98,71,217,.16);box-shadow:var(--shadow);border-radius:20px}
 h2{color:var(--ink);font-weight:800;display:flex;align-items:center}
-h2::before{content:"";display:inline-block;width:5px;height:15px;border-radius:3px;margin-right:9px;background:linear-gradient(180deg,#f2cf79,#d9a53a);flex:none}
-button{background-image:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0));box-shadow:0 4px 12px rgba(47,95,167,.32)}
+h2::before{content:"";display:inline-block;width:5px;height:15px;border-radius:3px;margin-right:9px;background:linear-gradient(180deg,#ffd08a,#f2811d);flex:none}
+button{background-image:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0));box-shadow:0 4px 12px rgba(98,71,217,.32)}
 button.sec,button.danger,nav button,.seg button,#togglePin,.as-b button.sec{box-shadow:none}
-button.sec{background-color:var(--card);border-color:rgba(47,95,167,.35);font-weight:700}
+button.sec{background-color:var(--card);border-color:rgba(98,71,217,.35);font-weight:700}
 button.danger{background-color:var(--card);border-color:rgba(185,28,28,.4)}
-.seg{box-shadow:inset 0 1px 4px rgba(11,31,58,.12);background:linear-gradient(180deg,#d9e5f6,#e5edf9)}
-.seg button.on{font-weight:800;box-shadow:0 2px 8px rgba(11,31,58,.22)}
-nav{border-top:2px solid rgba(47,95,167,.18);box-shadow:0 -6px 22px rgba(11,31,58,.10)}
+.seg{box-shadow:inset 0 1px 4px rgba(27,20,80,.12);background:linear-gradient(180deg,#e2daff,#ece7ff)}
+.seg button.on{font-weight:800;box-shadow:0 2px 8px rgba(27,20,80,.22)}
+nav{border-top:2px solid rgba(98,71,217,.18);box-shadow:0 -6px 22px rgba(27,20,80,.10)}
 nav button{font-size:10.5px;padding-left:1px;padding-right:1px}
-nav button.active{color:var(--brand);font-weight:700;background:linear-gradient(180deg,rgba(47,95,167,.16),transparent)}
-nav button.active::before{height:4px;background:linear-gradient(90deg,#f2cf79,#d9a53a)}
-input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px solid rgba(47,95,167,.28)}
+nav button.active{color:var(--brand);font-weight:700;background:linear-gradient(180deg,rgba(98,71,217,.16),transparent)}
+nav button.active::before{height:4px;background:linear-gradient(90deg,#ffd08a,#f2811d)}
+input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px solid rgba(98,71,217,.28)}
 .bar{height:13px;background:color-mix(in srgb,var(--brand) 14%,var(--card))}
-.bar>i{background:linear-gradient(90deg,#2f5fa7,#4fa3ff 60%,#22c55e)}
+.bar>i{background:linear-gradient(90deg,#6247d9,#9d7bff 60%,#22c55e)}
 .student{border-left:5px solid var(--brand)}
 .agrad{border-left:5px solid var(--brand);box-shadow:var(--shadow)}
 .agrad:has(.chip.ok){border-left-color:#22c55e}.agrad:has(.chip.aus){border-left-color:#ef4444}
 .as-row:nth-child(even){background:color-mix(in srgb,var(--brand) 5%,transparent)}
-.as-sec{border:1px solid rgba(47,95,167,.16)}
+.as-sec{border:1px solid rgba(98,71,217,.16)}
 .cmp{border:2px dashed var(--gold);border-radius:14px;padding:10px 12px;margin:0 0 12px;background:color-mix(in srgb,var(--gold) 9%,var(--card))}
 .compart{margin-top:6px;padding:7px 10px;border-radius:9px;background:var(--warnbg);color:var(--warn);font-size:13.5px;font-weight:600}
 .envio{display:inline-block;margin-top:5px;padding:4px 11px;border-radius:99px;font-size:12.5px;font-weight:700}
 .envio.env{background:var(--okbg);color:var(--ok)}.envio.pend{background:var(--warnbg);color:var(--warn)}.envio.sin{background:var(--line);color:var(--muted)}
 .envres{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.envres .envio{margin:0}
-.invcard[data-st="env"]{border-left-color:#22c55e}.invcard[data-st="pend"]{border-left-color:#f59e0b}.invcard[data-st="sin"]{border-left-color:#9aa8bd}.invcard[data-st="comp"]{border-left-color:#f59e0b}.invcard[data-st="libre"]{border-left-color:#22c55e}
+.invcard[data-st="env"]{border-left-color:#22c55e}.invcard[data-st="pend"]{border-left-color:#f59e0b}.invcard[data-st="sin"]{border-left-color:#a29cc4}.invcard[data-st="comp"]{border-left-color:#f59e0b}.invcard[data-st="libre"]{border-left-color:#22c55e}
 .extstats{display:flex;gap:8px;margin:8px 0}.extstats .t{flex:1;border-radius:12px;padding:8px 6px;text-align:center;font-size:12px;font-weight:600;color:#fff;line-height:1.2}
 .extstats .t b{display:block;font-size:28px;line-height:1.1}.extstats .t span{display:block}
-.extstats .libre{background:linear-gradient(135deg,#15803d,#22c55e)}.extstats .comp{background:linear-gradient(135deg,#b45309,#f59e0b)}.extstats .tot{background:linear-gradient(135deg,#1d4a86,#2f6fc4)}
-.cursohd{background:linear-gradient(90deg,rgba(47,95,167,.14),transparent);padding:6px 10px;border-radius:10px;border-left:4px solid var(--gold)}
+.extstats .libre{background:linear-gradient(135deg,#15803d,#22c55e)}.extstats .comp{background:linear-gradient(135deg,#b45309,#f59e0b)}.extstats .tot{background:linear-gradient(135deg,#4a2fb0,#7c5cf0)}
+.lcursos{position:relative;display:flex;gap:14px;margin-top:26px;width:100%;max-width:380px}
+.lc{position:relative;flex:1;aspect-ratio:4/3;border-radius:20px;overflow:hidden;border:3px solid rgba(255,255,255,.9);box-shadow:0 14px 34px rgba(0,0,0,.4);background:linear-gradient(135deg,#ff9f43,#ff6b8b)}
+.lc img{display:block;width:100%;height:100%;object-fit:cover}
+.lc span{position:absolute;left:8px;bottom:8px;background:rgba(27,20,80,.82);color:#fff;font-weight:800;padding:3px 13px;border-radius:99px;font-size:14px}
+.lc.sinfoto img,.ft.sinfoto img{display:none}
+.lc.sinfoto::before,.ft.sinfoto::before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;font:700 54px Georgia,serif;color:rgba(255,255,255,.92);padding-bottom:18px}
+.ftiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ft{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#ff9f43,#6247d9);box-shadow:var(--shadow)}
+.ft img{display:block;width:100%;height:100%;object-fit:cover}
+.ft .fi{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 9px;background:linear-gradient(180deg,transparent,rgba(27,20,80,.92));color:#fff;font-size:12px}
+.ft .fi b{display:block;font-size:17px}.ft .fi .bar{height:8px;margin-top:5px;background:rgba(255,255,255,.28)}
+.cph{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:2px solid var(--gold)}
+.cursohd{background:linear-gradient(90deg,rgba(98,71,217,.14),transparent);padding:6px 10px;border-radius:10px;border-left:4px solid var(--gold)}
 .fun,.invcard{border-left:5px solid var(--gold)}
 </style>
 </head>
@@ -355,20 +379,21 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 
 <!-- ACCESO -->
 <div id="login">
-  <div class="bf" style="width:70px;height:70px;left:8%;top:12%;--r:-15deg"><svg viewBox="0 0 40 40"><g fill="#bcd6ff"><ellipse cx="13" cy="14" rx="11" ry="9"/><ellipse cx="27" cy="14" rx="11" ry="9"/><ellipse cx="15" cy="27" rx="7" ry="8"/><ellipse cx="25" cy="27" rx="7" ry="8"/></g><rect x="19" y="9" width="2" height="26" rx="1" fill="#0b1f3a"/></svg></div>
-  <div class="bf" style="width:46px;height:46px;right:10%;top:20%;--r:20deg;animation-delay:-2s"><svg viewBox="0 0 40 40"><g fill="#d7e6ff"><ellipse cx="13" cy="14" rx="11" ry="9"/><ellipse cx="27" cy="14" rx="11" ry="9"/><ellipse cx="15" cy="27" rx="7" ry="8"/><ellipse cx="25" cy="27" rx="7" ry="8"/></g><rect x="19" y="9" width="2" height="26" rx="1" fill="#0b1f3a"/></svg></div>
-  <div class="bf" style="width:58px;height:58px;right:14%;bottom:12%;--r:-10deg;animation-delay:-4s"><svg viewBox="0 0 40 40"><g fill="#9cc2fa"><ellipse cx="13" cy="14" rx="11" ry="9"/><ellipse cx="27" cy="14" rx="11" ry="9"/><ellipse cx="15" cy="27" rx="7" ry="8"/><ellipse cx="25" cy="27" rx="7" ry="8"/></g><rect x="19" y="9" width="2" height="26" rx="1" fill="#0b1f3a"/></svg></div>
-  <div class="bf" style="width:38px;height:38px;left:12%;bottom:16%;--r:25deg;animation-delay:-1s"><svg viewBox="0 0 40 40"><g fill="#d7e6ff"><ellipse cx="13" cy="14" rx="11" ry="9"/><ellipse cx="27" cy="14" rx="11" ry="9"/><ellipse cx="15" cy="27" rx="7" ry="8"/><ellipse cx="25" cy="27" rx="7" ry="8"/></g><rect x="19" y="9" width="2" height="26" rx="1" fill="#0b1f3a"/></svg></div>
+  <div class="bf" style="width:64px;height:64px;left:8%;top:10%;--r:-15deg"><svg viewBox="0 0 40 40"><path d="M20 2l5.2 11.6L38 15l-9.4 8.6L31 36 20 29.5 9 36l2.4-12.4L2 15l12.8-1.4z" fill="#ffd08a"/></svg></div>
+  <div class="bf" style="width:38px;height:38px;right:10%;top:18%;--r:20deg;animation-delay:-2s"><svg viewBox="0 0 40 40"><path d="M20 2l5.2 11.6L38 15l-9.4 8.6L31 36 20 29.5 9 36l2.4-12.4L2 15l12.8-1.4z" fill="#ff9f6b"/></svg></div>
+  <div class="bf" style="width:46px;height:46px;right:12%;bottom:30%;--r:-10deg;animation-delay:-4s"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#c4b5fd"/></svg></div>
+  <div class="bf" style="width:30px;height:30px;left:10%;bottom:34%;--r:25deg;animation-delay:-1s"><svg viewBox="0 0 40 40"><rect x="6" y="14" width="28" height="12" rx="4" fill="#7ee7c7"/></svg></div>
   <form class="lcard" id="loginForm" autocomplete="off">
     <img class="logo" src="logo.png" alt="Colegio Marina de Chile">
     <small>COLEGIO MARINA DE CHILE · CONCEPCIÓN</small>
     <h1>Control de acceso</h1>
-    <p>Licenciatura · Ingresa tu PIN o clave</p>
+    <p>Transición 8° Básico ➜ 1° Medio · Ingresa tu PIN o clave</p>
     <div class="pinrow"><input id="pin" type="password" placeholder="PIN" maxlength="30" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" id="togglePin">Mostrar</button></div>
     <button id="btnLogin" type="submit">Ingresar</button>
     <div id="loginMsg" role="alert"></div>
     <div class="lfoot">¿No tienes PIN? Solicítala a la coordinación.<br><a id="btnDemo">Probar modo demo</a></div>
   </form>
+  <div class="lcursos" id="lcursos"><div class="lc" data-k="A" data-l="8° A"><img alt="8° A"><span>8° A</span></div><div class="lc" data-k="B" data-l="8° B"><img alt="8° B"><span>8° B</span></div></div>
 </div>
 
 <!-- APP -->
@@ -382,7 +407,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <main>
   <div id="banner" class="banner" hidden></div>
 
-  <section id="s-scan" class="active">
+  <section id="s-scan" class="active"><p><a href="eventos.html">Control de ingreso de otros eventos →</a></p>
     <div class="card strip" style="padding:8px 14px;margin-bottom:10px"><div style="flex:none"><h2 style="margin:0 0 2px;font-size:11px">Ingresados</h2><div class="big" id="miniBig" style="font-size:24px">–</div></div><div style="flex:1"><div class="muted" id="miniTxt" style="text-align:right;margin-bottom:4px"></div><div class="bar"><i id="miniBar" style="width:0"></i></div></div></div>
     <div class="card" style="padding:10px">
       <div class="scanwrap">
@@ -411,6 +436,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
       <div class="pct" id="ringTxt">0%</div>
       <div class="nums"><div class="l">Asistentes ingresados</div><div class="v" id="pBig">–</div><div class="s" id="pTxt"></div><div class="bar herobar"><i id="pBar" style="width:0"></i></div></div>
     </div>
+    <div class="card"><h2>Nuestros cursos · 8° A y 8° B</h2><div class="ftiles" id="fotoCursos"></div></div>
     <div class="card sala">
       <div class="mini"><h2 style="margin:0">Sala · ocupación en vivo</h2><span class="muted" id="salaTxt">Cargando…</span></div>
       <div class="bar" style="margin:10px 0 4px;height:10px"><i id="salaBar" style="width:0"></i></div>
@@ -419,14 +445,14 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
       <div class="muted" id="pisoInfo" style="margin:0 2px 6px;font-size:12.5px"></div>
       <div class="row" data-admin style="margin:0 0 8px"><button class="sec sm" id="btnMarcar">Editar distribución (alumnos e invitados)</button></div>
       <div class="infobox" id="marcarBar" hidden><b>Editar distribución:</b> elige qué pintar y toca los asientos (o la fila completa). Lo que no marques usa el reparto automático.
-        <div class="row" id="mkPincel" style="flex-wrap:wrap;margin:8px 0"><button class="sm" data-c="a">Alumnos graduados</button><button class="sm sec" data-c="f">Funcionarios</button><button class="sm sec" data-c="o">Otros invitados</button><button class="sm sec" data-c="">Borrar</button></div>
+        <div class="row" id="mkPincel" style="flex-wrap:wrap;margin:8px 0"><button class="sm" data-c="a">Estudiantes de 8°</button><button class="sm sec" data-c="f">Funcionarios</button><button class="sm sec" data-c="o">Otros invitados</button><button class="sm sec" data-c="">Borrar</button></div>
         <label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:6px 0"><input type="checkbox" id="mkFila" style="width:auto"> Pintar la fila completa al tocar</label>
-        <label>Cantidad de alumnos graduados (reparto automático)</label><input id="mkN" type="number" min="0" max="400" inputmode="numeric">
+        <label>Cantidad de estudiantes de 8° (reparto automático)</label><input id="mkN" type="number" min="0" max="400" inputmode="numeric">
         <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="sm" id="mkGuardar">Guardar</button><button class="sm sec" id="mkReset">Volver al automático</button><button class="sm sec" id="mkCancel">Cancelar</button></div><span class="muted" id="mkMsg"></span></div>
       <svg id="salaSvg" viewBox="-24 -30 424 190" role="img" aria-label="Mapa de la sala"></svg>
       <div class="infobox" id="salaInfo">Toca un asiento para ver quién se sienta ahí.</div>
-      <div class="legend"><span><i class="lg-C"></i>Funcionarios del colegio</span><span><i class="lg-E"></i>Otros invitados</span><span><i class="lg-A"></i>Invitados de alumnos</span><span><i class="lg-g"></i>Alumnos (graduados)</span><span><i class="lg-ll"></i>Alumno que acaba de llegar</span><span><i class="lg-r"></i>Butaca reservada</span><span><i class="lg-m"></i>Marcadas p/ funcionarios</span></div><p class="muted" style="margin:6px 0 0;font-size:12px">Color sólido = ya ingresó · color claro = por llegar.</p>
-      <p class="muted" style="margin:8px 0 0;font-size:12px">Simulación por cantidad de personas: los invitados de los alumnos no tienen número, solo importa cuántos han ingresado. Orden: alumnos graduados (lado par del piso 2) · invitados especiales (funcionarios y luego otros, lado impar del piso 2 y siguientes) · invitados de los alumnos desde el piso 3 en adelante. Si agregas invitados especiales, los invitados de los alumnos se corren hacia atrás. Quien tiene butaca reservada va en ella (borde dorado).</p>
+      <div class="legend"><span><i class="lg-C"></i>Funcionarios del colegio</span><span><i class="lg-E"></i>Otros invitados</span><span><i class="lg-A"></i>Invitados de alumnos</span><span><i class="lg-g"></i>Estudiantes de 8°</span><span><i class="lg-ll"></i>Alumno que acaba de llegar</span><span><i class="lg-r"></i>Butaca reservada</span><span><i class="lg-m"></i>Marcadas p/ funcionarios</span></div><p class="muted" style="margin:6px 0 0;font-size:12px">Color sólido = ya ingresó · color claro = por llegar.</p>
+      <p class="muted" style="margin:8px 0 0;font-size:12px">Simulación por cantidad de personas: los invitados de los alumnos no tienen número, solo importa cuántos han ingresado. Orden: estudiantes de 8° (lado par del piso 2) · invitados especiales (funcionarios y luego otros, lado impar del piso 2 y siguientes) · invitados de los alumnos desde el piso 3 en adelante. Si agregas invitados especiales, los invitados de los alumnos se corren hacia atrás. Quien tiene butaca reservada va en ella (borde dorado).</p>
     </div>
     <div class="kpis">
       <div class="kpi g"><div class="n" id="kIng">–</div><div class="t">En el teatro</div></div>
@@ -466,7 +492,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
   </section>
 
   <section id="s-inv">
-    <div id="paneInv">
+    <div id="paneInv"><div class="card"><h2>Ceremonias guardadas</h2><a href="eventos.html">Administrar eventos e invitaciones →</a></div>
       <div class="card">
         <h2>Nueva invitación</h2>
         <div class="opt">
@@ -555,13 +581,13 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
     </div>
   </section>
 
-  <section id="s-func">
+  <section id="s-func"><div class="card"><h2>Eventos e invitaciones</h2><a href="eventos.html">Crear o administrar una ceremonia →</a></div>
     <div class="seg"><button id="segAlu" class="on">Alumnos</button><button id="segImp">Importar</button><button id="segTeam">Equipo</button></div>
 
     <div id="paneAlu">
       <div class="card">
-        <h2>Alumnos graduados</h2>
-        <p class="muted" style="margin:0 0 8px">Cada alumno graduado tiene su propio QR y su butaca. Cuenta como asistente y aparece ocupado en el mapa. Control de acceso y administradores pueden marcar a quien <b>no asiste</b>.</p>
+        <h2>Estudiantes de 8°</h2>
+        <p class="muted" style="margin:0 0 8px">Cada estudiante de 8° tiene su propio QR y su butaca. Cuenta como asistente y aparece ocupado en el mapa. Control de acceso y administradores pueden marcar a quien <b>no asiste</b>.</p>
         <div class="row"><button class="sm" id="aluCrear">Crear lista desde los alumnos</button><button class="sm sec" id="aluNuevo">+ Agregar alumno</button><button class="sm sec" id="aluAuto">Asignar butacas en orden</button><button class="sm danger" id="aluQuitaX">Quitar los agregados a mano</button></div>
         <div id="aluNuevoBox" class="mailrow" style="display:none"><input id="anNom" placeholder="Nombre completo (APELLIDOS NOMBRES)" autocomplete="off"><input id="anCur" placeholder="Curso (ej. 4°A)" autocomplete="off"><input id="anRut" placeholder="RUT (ej. 12345678-9)" autocomplete="off" inputmode="text"><button class="sm" id="anOk">Guardar alumno</button><span class="muted" id="anMsg"></span></div>
         <p class="muted" id="aluMsg" style="margin:8px 0 0"></p>
@@ -626,7 +652,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
         <p class="muted" id="fMsg" style="margin:8px 0 0"></p>
       </div>
       <div class="card"><h2>Funcionarios con acceso</h2><div id="fList"><p class="muted">Cargando…</p></div></div>
-      <p class="muted" style="padding:0 6px">Perfiles: <b>Control de acceso</b> (puertas) escanea, registra y contabiliza ingresos y no deja pasar a quien ya ingresó; puede marcar ausentes a los alumnos graduados. <b>Orden y ubicación</b> escanea solo para consultar de quién es la invitación y su butaca, sin registrar. <b>Administrador</b> además revierte ingresos, crea invitaciones y gestiona el equipo.</p>
+      <p class="muted" style="padding:0 6px">Perfiles: <b>Control de acceso</b> (puertas) escanea, registra y contabiliza ingresos y no deja pasar a quien ya ingresó; puede marcar ausentes a los estudiantes de 8°. <b>Orden y ubicación</b> escanea solo para consultar de quién es la invitación y su butaca, sin registrar. <b>Administrador</b> además revierte ingresos, crea invitaciones y gestiona el equipo.</p>
     </div>
   </section>
 
@@ -677,11 +703,30 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+/* ───────── Datos del evento y fotos de los cursos (se editan en config.js) ───────── */
+const EV = Object.assign({ nombre: "Transición 2026", largo: "Ceremonia de Transición de 8° Básico a 1° Medio", fecha: "FECHA POR DEFINIR", lugar: "LUGAR POR DEFINIR" }, (window.CONFIG && CONFIG.EV) || {});
+const FOTOS = Object.assign({ A: "fotos/8A.jpg", B: "fotos/8B.jpg" }, (window.CONFIG && CONFIG.FOTOS) || {});
+const cursoLetra = c => { const m = /8\D*([ab])\s*$/.exec(String(c || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()); return m ? m[1].toUpperCase() : ""; };
+$$("#lcursos .lc").forEach(el => { const im = el.querySelector("img"), u = FOTOS[el.dataset.k]; if (!u) { el.classList.add("sinfoto"); return; } im.onerror = () => el.classList.add("sinfoto"); im.src = u; });
+const _fotos = {};
+const cargaFoto = l => _fotos[l] || (_fotos[l] = (l && FOTOS[l]) ? loadImg(FOTOS[l]) : Promise.resolve(null));
+const fotoMini = curso => { const l = cursoLetra(curso); return l && FOTOS[l] ? `<img class="cph" src="${esc(FOTOS[l])}" alt="" onerror="this.remove()">` : ""; };
+/** Dibuja la foto del curso recortada (cover) con esquinas redondeadas; si aún no existe el archivo, un recuadro con el nombre del curso. */
+function pintaFoto(ctx, img, x, y, w, h, r, etiqueta) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip();
+  if (img) { const k = Math.max(w / img.width, h / img.height), iw = w / k, ih = h / k; ctx.drawImage(img, (img.width - iw) / 2, (img.height - ih) / 2, iw, ih, x, y, w, h); }
+  else {
+    const g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, "#ff9f43"); g.addColorStop(1, "#6247d9"); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.textAlign = "center"; ctx.font = `700 ${Math.round(h * .3)}px Georgia, serif`; ctx.fillText(etiqueta, x + w / 2, y + h * .56);
+    ctx.font = `500 ${Math.round(h * .08)}px 'Segoe UI', Arial`; ctx.fillText("foto del curso", x + w / 2, y + h * .74);
+  }
+  ctx.restore();
+}
 const CFG = window.CONFIG || {};
 const store = {
-  get(k, d = "") { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
-  del(k) { try { localStorage.removeItem(k); } catch {} }
+  get(k, d = "") { try { return localStorage.getItem("ceremonias." + k) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("ceremonias." + k, v); } catch {} },
+  del(k) { try { localStorage.removeItem("ceremonias." + k); } catch {} }
 };
 const state = {
   url: store.get("url", "") || CFG.APPS_SCRIPT_URL || "", pin: store.get("pin"), user: null,
@@ -751,7 +796,7 @@ function demoApi(action, p) {
   if (action === "cfg_set") { if (user.rol !== "admin") return { ok: false, error: "Solo el administrador puede hacer esto" }; demoDB.hi = p.hi || ""; demoDB.personas = p.personas || ""; return { ok: true }; }
   if (action.startsWith("grad_") || action === "mail_html") {
     const norm2 = s => String(s || "").trim().toUpperCase();
-    if (action === "grad_aus") { if (user.rol === "orden") return { ok: false, error: "Tu perfil no puede hacer esto" }; const x = demoDB.inv.find(z => z.codigo === norm2(p.code) && z.tipo === "GRADUADO"); if (!x) return { ok: false, error: "No existe ese alumno graduado" }; x.aus = p.ausente === "1"; if (x.aus) { x.entro = false; x.hora = ""; } return { ok: true }; }
+    if (action === "grad_aus") { if (user.rol === "orden") return { ok: false, error: "Tu perfil no puede hacer esto" }; const x = demoDB.inv.find(z => z.codigo === norm2(p.code) && z.tipo === "GRADUADO"); if (!x) return { ok: false, error: "No existe ese estudiante de 8°" }; x.aus = p.ausente === "1"; if (x.aus) { x.entro = false; x.hora = ""; } return { ok: true }; }
     if (user.rol !== "admin") return { ok: false, error: "Solo el administrador puede hacer esto" };
     const tk = () => Array.from({ length: 5 }, () => "23456789ABCDEFGHJKMNPQRSTUVWXYZ"[Math.floor(Math.random() * 31)]).join("");
     const rc = r => { r = String(r || "").trim().toLowerCase().replace(/[.\s]/g, ""); return r ? r + "@andaliensur.cl" : ""; };
@@ -902,7 +947,7 @@ function enterApp() {
   saveQueue(); goTab("scan"); refresh(true); startSync();
 }
 $("#loginForm").addEventListener("submit", e => { e.preventDefault(); try { audio(); } catch {} login($("#pin").value); });
-$("#btnDemo").onclick = () => { state.demo = true; store.set("demo", "1"); $("#pin").value = "ADMIN1"; $("#loginMsg").style.color = "#d7e6ff"; $("#loginMsg").textContent = "Demo: ADMIN1 (administrador), FUNC01 (control de acceso) u ORDEN1 (orden). Pulsa Ingresar."; };
+$("#btnDemo").onclick = () => { state.demo = true; store.set("demo", "1"); $("#pin").value = "ADMIN1"; $("#loginMsg").style.color = "#e4dcff"; $("#loginMsg").textContent = "Demo: ADMIN1 (administrador), FUNC01 (control de acceso) u ORDEN1 (orden). Pulsa Ingresar."; };
 $("#togglePin").onclick = () => { const p = $("#pin"), v = p.type === "password"; p.type = v ? "text" : "password"; $("#togglePin").textContent = v ? "Ocultar" : "Mostrar"; };
 $("#btnLogout").onclick = logout;
 $("#btnSaveUrl").onclick = () => { state.url = $("#cfgUrl").value.trim(); store.set("url", state.url); alert("URL guardada."); };
@@ -969,7 +1014,7 @@ function liveStats() {   // todo se calcula con los datos que ya tiene el teléf
 }
 function renderMini() {
   if (!state.inv.size) return;
-  const L = liveStats(), X = L.ing + L.gradTot, Y = L.tot + L.gradTot, p = pct(X, Y);   // los alumnos graduados cuentan como asistentes (ocupados)
+  const L = liveStats(), X = L.ing + L.gradTot, Y = L.tot + L.gradTot, p = pct(X, Y);   // los estudiantes de 8° cuentan como asistentes (ocupados)
   $("#miniBig").textContent = `${X} / ${Y}`; $("#miniTxt").textContent = p + "%"; $("#miniBar").style.width = p + "%";
   renderPanel(); if ($("#s-alum").classList.contains("active")) renderAlumnos(); if ($("#s-asist").classList.contains("active")) renderAsist();
   updateSala();
@@ -981,7 +1026,7 @@ function startSync() {
   state.t2 = setInterval(() => { if (!document.hidden) flushQueue(); }, 4000);
 }
 function resumen(ce) { let total = 0, ing = 0; for (const r of state.inv.values()) if (r.ce === ce) { total++; if (r.used) ing++; } return { total, ingresados: ing }; }
-function recInfo(r) { return { codigo: r.c, curso: r.cu, codEst: r.ce, numero: r.n, estudiante: r.s, invitado: r.i, cargo: r.k, tipo: r.t, butaca: r.b, func: r.f }; }   // (también sirve para alumnos graduados)
+function recInfo(r) { return { codigo: r.c, curso: r.cu, codEst: r.ce, numero: r.n, estudiante: r.s, invitado: r.i, cargo: r.k, tipo: r.t, butaca: r.b, func: r.f }; }   // (también sirve para estudiantes de 8°)
 function markLocal(code, hora, oper) { const r = state.inv.get(String(code).toUpperCase()); if (r && !r.used) r.used = { h: hora || nowStr(), o: oper || "" }; return r; }
 
 /* Cola de registros pendientes (se guarda en el teléfono; sobrevive a cortes de señal) */
@@ -1013,7 +1058,7 @@ function pips(a) {
   return `<div class="pips">${h}</div>`;
 }
 function quienBase(t, a) {   // bloque "de quién es la invitación"
-  if (t.tipo === "GRADUADO") return `<span class="vipbadge" style="background:linear-gradient(180deg,#f9a8d4,#ec4899);color:#fff">🎓 ALUMNO GRADUADO</span><p class="nm big">${esc(t.estudiante)}</p><p>${esc(t.curso)}</p>`;
+  if (t.tipo === "GRADUADO") return `<span class="vipbadge" style="background:linear-gradient(180deg,#f9a8d4,#ec4899);color:#fff">🎓 ESTUDIANTE DE 8°</span><p class="nm big">${esc(t.estudiante)}</p><p>${esc(t.curso)}</p>`;
   if (t.tipo === "EXTRA") return `<span class="vipbadge" style="background:rgba(255,255,255,.25);color:#fff">INVITACIÓN EXTRA</span><p class="nm">Aún sin asignar a un alumno</p><p>Código ${esc(t.codigo)}</p>`;
   const especial = t.tipo === "ESPECIAL";
   if (especial) return `<span class="vipbadge${t.func ? " fn" : ""}">★ ${t.func ? "FUNCIONARIO DEL COLEGIO" : "INVITADO ESPECIAL"}</span><p class="nm big">${esc(t.invitado || "Invitado sin nombre")}</p>${t.cargo ? `<div class="cargo">${esc(t.cargo)}</div>` : ""}`;
@@ -1031,12 +1076,12 @@ function showResult(r, id, extra = "") {
   const noFam = tk => tk.tipo === "ESPECIAL" || tk.tipo === "EXTRA" || tk.tipo === "GRADUADO";
   if (r.status === "ok") {
     markLocal(r.ticket.codigo, r.hora, state.user?.nombre);
-    cls = "ok"; ic = "✔"; title = r.ticket.tipo === "GRADUADO" ? "ALUMNO PRESENTE" : "INVITACIÓN ESCANEADA";
+    cls = "ok"; ic = "✔"; title = r.ticket.tipo === "GRADUADO" ? "ESTUDIANTE PRESENTE" : "INVITACIÓN ESCANEADA";
     const a2 = resumen(r.ticket.codEst);
     body = quien(r.ticket, a2) + (noFam(r.ticket) || !a2.total ? "" : `<p>Han ingresado <b>${a2.ingresados} de ${a2.total}</b> invitados de este alumno</p>${pips(a2)}`);
   } else if (r.status === "duplicate") {
     markLocal(r.ticket.codigo, r.usadoEn, r.usadoPor);
-    cls = "dup"; ic = "!"; title = r.ticket.tipo === "GRADUADO" ? "ALUMNO YA REGISTRADO" : "INVITACIÓN YA USADA";
+    cls = "dup"; ic = "!"; title = r.ticket.tipo === "GRADUADO" ? "ESTUDIANTE YA REGISTRADO" : "INVITACIÓN YA USADA";
     const a2 = resumen(r.ticket.codEst);
     body = quien(r.ticket, a2, true) + `<p>Ya ingresó: ${esc(r.usadoEn || "—")}${r.usadoPor ? " · registrada por " + esc(r.usadoPor) : ""}</p>` + (noFam(r.ticket) || !a2.total ? "" : pips(a2));
   } else if (r.status === "consulta") {      // perfil Orden: solo informa, no registra
@@ -1054,7 +1099,7 @@ function showResult(r, id, extra = "") {
   ov.innerHTML = `<div class="ovb"><div class="ic">${ic}</div><h3>${title}</h3>${body}${extra}</div><div class="ovf"><button id="ovNext">Siguiente</button></div>`;
   $("#ovNext").onclick = closeOv;
   if (r.ticket && r.ticket.codigo) { const bm = document.createElement("button"); bm.className = "sec"; bm.style.cssText = "background:rgba(255,255,255,.22);color:#fff;border:1.5px solid rgba(255,255,255,.65);box-shadow:none"; bm.textContent = "📍 Ver en el mapa"; bm.onclick = () => { clearTimeout(ovTimer); ubicarEnMapa(r.ticket.codigo); }; $(".ovf", ov).appendChild(bm); }
-  const puedeRevertir = r.ticket && (isAdmin() || (puedeRegistrar() && r.ticket.tipo === "GRADUADO"));      // revertir: solo administradores (y los alumnos graduados, también acceso)
+  const puedeRevertir = r.ticket && (isAdmin() || (puedeRegistrar() && r.ticket.tipo === "GRADUADO"));      // revertir: solo administradores (y los estudiantes de 8°, también acceso)
   if (puedeRevertir && (r.status === "ok" || r.status === "duplicate")) {
     const b = document.createElement("button");
     b.id = "ovUndo"; b.className = "undo";
@@ -1216,14 +1261,22 @@ function hace(f) {
   if (!f) return ""; const t = new Date(f.replace(" ", "T")); const s = Math.max(0, (Date.now() - t.getTime()) / 1000);
   if (isNaN(s)) return f.slice(11, 16); if (s < 60) return "ahora"; if (s < 3600) return "hace " + Math.floor(s / 60) + " min"; return f.slice(11, 16);
 }
+function renderFotosPanel(L) {
+  const box = $("#fotoCursos"); if (!box) return;
+  box.innerHTML = ["A", "B"].map(l => {
+    const c = L.cursos.find(x => cursoLetra(x.curso) === l), p = c ? pct(c.ingresados, c.total) : 0;
+    return `<div class="ft ${FOTOS[l] ? "" : "sinfoto"}" data-l="8° ${l}"><img src="${esc(FOTOS[l] || "")}" alt="8° ${l}" onerror="this.parentNode.classList.add('sinfoto')"><div class="fi"><b>8° ${l}</b><span>${c ? c.ingresados + " de " + c.total + " invitaciones ingresadas" : "sin datos aún"}</span><div class="bar"><i style="width:${p}%"></i></div></div></div>`;
+  }).join("");
+}
 function renderPanel() {
+  try { renderFotosPanel(liveStats()); } catch {}
   if (!state.invReady) return; const L = liveStats(), X = L.ing + L.gradTot, Y = L.tot + L.gradTot, p = pct(X, Y);
   $("#pBig").textContent = `${X} / ${Y}`; $("#ringTxt").textContent = p + "%"; $("#pBar").style.width = p + "%";
-  $("#pTxt").textContent = `${L.tot - L.ing} invitaciones por ingresar` + (L.gradTot ? ` · ${L.gradTot} alumnos graduados contabilizados` : "");
+  $("#pTxt").textContent = `${L.tot - L.ing} invitaciones por ingresar` + (L.gradTot ? ` · ${L.gradTot} estudiantes de 8° contabilizados` : "");
   const completos = AL().filter(a => !a.especial && !a.extra && a.total > 0 && a.ingresados === a.total).length;
   $("#kIng").textContent = X; $("#kFal").textContent = Y - X; $("#kAl").textContent = completos;
-  const grad = L.gradTot + L.gradAus ? `<div class="course"><b><span>Alumnos graduados</span><span>llegaron ${L.gradLleg}/${L.gradTot}${L.gradAus ? " · " + L.gradAus + " ausentes" : ""}</span></b><div class="bar"><i style="width:${pct(L.gradLleg, L.gradTot)}%"></i></div></div>` : "";
-  $("#pCursos").innerHTML = grad + L.cursos.map(c => `<div class="course"><b><span>${esc(c.curso)}</span><span>${c.ingresados}/${c.total} · ${pct(c.ingresados, c.total)}%</span></b><div class="bar"><i style="width:${pct(c.ingresados, c.total)}%"></i></div></div>`).join("");
+  const grad = L.gradTot + L.gradAus ? `<div class="course"><b><span>Estudiantes de 8°</span><span>llegaron ${L.gradLleg}/${L.gradTot}${L.gradAus ? " · " + L.gradAus + " ausentes" : ""}</span></b><div class="bar"><i style="width:${pct(L.gradLleg, L.gradTot)}%"></i></div></div>` : "";
+  $("#pCursos").innerHTML = grad + L.cursos.map(c => `<div class="course"><b><span>${fotoMini(c.curso)}${esc(c.curso)}</span><span>${c.ingresados}/${c.total} · ${pct(c.ingresados, c.total)}%</span></b><div class="bar"><i style="width:${pct(c.ingresados, c.total)}%"></i></div></div>`).join("");
 }
 function renderLog() {
   const rec = state.stats?.recientes || [];
@@ -1318,14 +1371,14 @@ const SALA = (() => {
 })();
 const butacaTxt = b => { const i = SALA.byKey.get(String(b || "").toUpperCase()); if (i == null) return String(b || ""); const s = SALA.seats[i]; return `${SALA.pisos[s.piso].nombre} · Fila ${s.fila} · Asiento ${s.n}`; };
 const sala = { built: false, els: [], plan: null, piso: 0, edit: false, tmp: null, brush: "a", usedIdx: [] };
-const CAT = { a: "Alumnos graduados", f: "Funcionarios del colegio", o: "Otros invitados", fam: "Invitados de alumnos" };
+const CAT = { a: "Estudiantes de 8°", f: "Funcionarios del colegio", o: "Otros invitados", fam: "Invitados de alumnos" };
 function cargarMarcas(m) {
   const mk = { a: new Set(), f: new Set(), o: new Set() };
   if (Array.isArray(m)) m.forEach(k => mk.f.add(String(k).toUpperCase())); else if (m) ["a", "f", "o"].forEach(c => (m[c] || []).forEach(k => mk[c].add(String(k).toUpperCase())));
   state.marks = mk; state.alumN = Number.isFinite(m?.n) ? m.n : 131;
 }
 /** Reparto simulado POR CANTIDAD de personas (los invitados de los alumnos no llevan número):
- *  · piso 2, lado par → alumnos graduados (131, juntos) · piso 2, lado impar y siguientes → invitados especiales (funcionarios y luego otros)
+ *  · piso 2, lado par → estudiantes de 8° (131, juntos) · piso 2, lado impar y siguientes → invitados especiales (funcionarios y luego otros)
  *  · desde el piso 3 en adelante, por orden → invitados de los alumnos. Si se agregan invitados especiales, los invitados de los alumnos se corren hacia atrás.
  *  Quien tiene butaca reservada va en ella. El administrador puede marcar a mano las butacas de alumnos, funcionarios y otros invitados. */
 function planSala() {
@@ -1341,7 +1394,7 @@ function planSala() {
   const manual = c => [...state.marks[c]].filter(k => SALA.byKey.has(k)).map(k => SALA.byKey.get(k)).filter(i => !usado.has(i)).sort((x, y) => x - y);
   for (const c of ["a", "f", "o"]) { const m = manual(c); if (m.length) { reg[c] = m; m.forEach(i => usado.add(i)); } }
   const ro = i => SALA.rowOrd.get(SALA.pisos[S[i].piso].num + S[i].fila), libre = i => !usado.has(i);
-  if (!reg.a.length) {      // alumnos graduados: lado par del piso 2, fila por fila desde la A (de la pared hacia el pasillo)
+  if (!reg.a.length) {      // estudiantes de 8°: lado par del piso 2, fila por fila desde la A (de la pared hacia el pasillo)
     const pool = []; S.forEach((s, i) => { if (s.piso === 0 && s.n % 2 === 0 && libre(i)) pool.push(i); });
     pool.sort((x, y) => (ro(x) - ro(y)) || (S[y].n - S[x].n)); reg.a = pool.slice(0, hayGrad ? tot.a : state.alumN); reg.a.forEach(i => usado.add(i));
   }
@@ -1419,7 +1472,7 @@ function updateSala(force) {
   });
   let dentro = 0; state.inv.forEach(r => { if (r.t === "GRADUADO" ? !esAus(r) : r.used) dentro++; }); const p = pct(dentro, AFORO_REF);
   $("#salaTxt").textContent = `${dentro} en sala · ${p}% del aforo`; $("#salaBar").style.width = p + "%";
-  $("#salaAforo").textContent = `Aforo ${AFORO_REF.toLocaleString("es-CL")} butacas · alumnos graduados ${pl.gradTotal}` + (pl.gradProp ? ` (${pl.reg.a.length} en la zona + ${pl.gradProp} con butaca propia)` : "") + (liveStats().gradAus ? ` · ${liveStats().gradAus} ausentes` : "") + ` · funcionarios ${pl.arr.f}/${pl.tot.f} · otros invitados ${pl.arr.o}/${pl.tot.o} · invitados de alumnos ${pl.arr.fam}/${pl.tot.fam}` + (pl.sin ? ` · ${pl.sin} sin lugar en el mapa` : "");
+  $("#salaAforo").textContent = `Aforo ${AFORO_REF.toLocaleString("es-CL")} butacas · estudiantes de 8° ${pl.gradTotal}` + (pl.gradProp ? ` (${pl.reg.a.length} en la zona + ${pl.gradProp} con butaca propia)` : "") + (liveStats().gradAus ? ` · ${liveStats().gradAus} ausentes` : "") + ` · funcionarios ${pl.arr.f}/${pl.tot.f} · otros invitados ${pl.arr.o}/${pl.tot.o} · invitados de alumnos ${pl.arr.fam}/${pl.tot.fam}` + (pl.sin ? ` · ${pl.sin} sin lugar en el mapa` : "");
   pisoInfo();
 }
 $("#salaSvg").addEventListener("click", e => {
@@ -1436,7 +1489,7 @@ $("#salaSvg").addEventListener("click", e => {
   if (r) {
     h += r.t === "ESPECIAL" ? `★ Invitado especial · <b>${esc(r.i || "Invitado sin nombre")}</b>${r.k ? " · " + esc(r.k) : ""}` : `${esc(r.s)} · ${esc(r.cu)} · Invitación ${r.n}${r.i ? " · invitado: " + esc(r.i) : ""}`;
     h += "<br>🪑 Butaca reservada para esta persona" + (r.used ? `<br><span style="color:var(--ok)">✔ Ya ingresó ${esc((r.used.h || "").slice(11, 16))}</span>` : "<br>Aún no ingresa");
-  } else if (cat === "a") h += `Zona de los alumnos graduados (${pl.reg.a.length} butacas juntas)`;
+  } else if (cat === "a") h += `Zona de los estudiantes de 8° (${pl.reg.a.length} butacas juntas)`;
   else if (cat === "f" || cat === "o") h += `${CAT[cat]} · sin número específico · puesto ${k + 1} de ${Math.max(pl.tot[cat], 1)}`;
   else if (cat === "fam") h += `Invitados de los alumnos · sin número: solo importa la cantidad (puesto ${k + 1} de ${pl.tot.fam})`;
   else h += "Libre";
@@ -1464,8 +1517,8 @@ function mapaButaca(actual, onPick, propio, permitirA) {
   const res = reservasPersonas(), pl = planSala(); let sel = actual && SALA.byKey.has(String(actual).toUpperCase()) ? String(actual).toUpperCase() : "", piso = sel ? SALA.seats[SALA.byKey.get(sel)].piso : 0;
   const m = document.createElement("div"); m.id = "pickmap";
   m.innerHTML = `<div class="pm"><div class="mini"><b>Elegir butaca en el mapa</b><button class="sm sec" data-x>Cerrar</button></div><div class="seg" style="margin:10px 0 6px"></div><svg></svg>
-    <div class="infobox pmi">Toca un asiento libre para elegirlo. Dorado con borde: reservado a una persona · verde azulado punteado: funcionarios · dorado punteado: otros invitados · rosado: alumnos graduados.</div>
-    <div class="legend"><span><i class="lg-E"></i>Reservada a una persona</span><span><i class="lg-m"></i>Funcionarios</span><span><i class="lg-g"></i>Alumnos graduados</span></div>
+    <div class="infobox pmi">Toca un asiento libre para elegirlo. Dorado con borde: reservado a una persona · verde azulado punteado: funcionarios · dorado punteado: otros invitados · rosado: estudiantes de 8°.</div>
+    <div class="legend"><span><i class="lg-E"></i>Reservada a una persona</span><span><i class="lg-m"></i>Funcionarios</span><span><i class="lg-g"></i>Estudiantes de 8°</span></div>
     <button class="pmok" style="width:100%;margin-top:10px" disabled>Usar esta butaca</button></div>`;
   document.body.appendChild(m);
   const svg = m.querySelector("svg"), seg = m.querySelector(".seg"), info = m.querySelector(".pmi"), ok = m.querySelector(".pmok");
@@ -1482,7 +1535,7 @@ function mapaButaca(actual, onPick, propio, permitirA) {
   seg.querySelectorAll("button").forEach(b => b.onclick = () => { piso = +b.dataset.p; pintar(); });
   svg.addEventListener("click", e => {
     const c = e.target.closest(".seat"); if (!c) return; const i = +c.dataset.i, s = SALA.seats[i], o = res.get(s.key);
-    if (pl.cat[i] === "a" && !permitirA && !(o && o.c !== propio)) { info.textContent = "Esa butaca es de la zona de alumnos graduados."; return; }
+    if (pl.cat[i] === "a" && !permitirA && !(o && o.c !== propio)) { info.textContent = "Esa butaca es de la zona de estudiantes de 8°."; return; }
     if (o && o.c !== propio) { info.innerHTML = `Ya está reservada para <b>${esc(o.i || o.s)}</b>${o.k ? " · " + esc(o.k) : ""}.`; return; }
     sel = s.key; pintar();
   });
@@ -1500,7 +1553,7 @@ function ubicarEnMapa(c) {
   m.innerHTML = `<div class="pm"><div class="mini"><b>📍 ${esc(quien)}</b><button class="sm sec" data-x>Cerrar</button></div>
     <div class="vchips"><button class="sm" data-v="plano">① Plano general</button><button class="sm sec" data-v="sector">② ${key >= 0 ? "Tu sector" : "Tu zona"}</button>${key >= 0 ? `<button class="sm sec" data-v="butaca">③ Tu butaca</button>` : ""}<button class="sm sec" data-v="repetir">▶ Repetir</button></div>
     <div class="seg" style="margin:8px 0 6px"></div><svg></svg><div class="guia"></div>
-    <div class="legend"><span><i class="lg-E" style="background:#ef4444"></i>Su butaca</span><span><i class="lg-g"></i>Alumnos graduados</span><span><i class="lg-m"></i>Funcionarios</span><span><i class="lg-E"></i>Otros invitados</span><span><i style="background:rgba(47,95,167,.25);border:1.5px solid var(--brand)"></i>Invitados de alumnos</span></div></div>`;
+    <div class="legend"><span><i class="lg-E" style="background:#ef4444"></i>Su butaca</span><span><i class="lg-g"></i>Estudiantes de 8°</span><span><i class="lg-m"></i>Funcionarios</span><span><i class="lg-E"></i>Otros invitados</span><span><i style="background:rgba(98,71,217,.25);border:1.5px solid var(--brand)"></i>Invitados de alumnos</span></div></div>`;
   document.body.appendChild(m);
   const svg = m.querySelector("svg"), seg = m.querySelector(".seg"), chips = [...m.querySelectorAll("[data-v]")]; svg.innerHTML = svgSalaMarkup(); const els = [...svg.querySelectorAll(".seat")];
   seg.innerHTML = SALA.pisos.map((p, pi) => `<button data-p="${pi}">Piso ${p.num}</button>`).join("");
@@ -1552,7 +1605,7 @@ function ubicarEnMapa(c) {
   chips.forEach(b => b.onclick = () => { const v = b.dataset.v; if (v === "repetir") { recorrido(); return; } runId++; marca(v); volar(vistas[v](), 1100); });
   seg.querySelectorAll("button").forEach(b => b.onclick = () => { runId++; piso = +b.dataset.p; vbAct = null; pintar(); marca("plano"); volar(vistas.plano(), 0); });
   // ----- indicaciones para llegar -----
-  const tips = { a: "Los alumnos graduados se sientan juntos, en bloque: allí encontrarás a sus compañeros.", f: "Los funcionarios del colegio se ubican juntos en su sector; busca la zona resaltada.", o: "Los invitados especiales y otros invitados se ubican en las filas delanteras reservadas.", fam: "Los invitados de los alumnos no llevan número: se sientan en cualquier butaca libre de su sector (desde el piso 3 hacia atrás)." };
+  const tips = { a: "Los estudiantes de 8° se sientan juntos, en bloque: allí encontrarás a sus compañeros.", f: "Los funcionarios del colegio se ubican juntos en su sector; busca la zona resaltada.", o: "Los invitados especiales y otros invitados se ubican en las filas delanteras reservadas.", fam: "Los invitados de los alumnos no llevan número: se sientan en cualquier butaca libre de su sector (desde el piso 3 hacia atrás)." };
   const guia = () => {
     const out = [], p = key >= 0 ? S[key].piso : (zona.length ? S[zona[0]].piso : piso), P = SALA.pisos[p], cx = cxP(p);
     out.push(`🚪 Ingresa a <b>${esc(P.nombre)}</b>${p > 0 ? " (sube por escaleras o ascensor)" : ""}.`);
@@ -1651,7 +1704,7 @@ async function exportPDF(conEstado) {
     const s = state.stats; if (!s) throw new Error("Sin datos para exportar");
     if (!window.jspdf) throw new Error("No se pudo cargar la librería de PDF (¿sin internet?)");
     const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4" });
-    const NAVY = [11, 31, 58], BLUE = [47, 95, 167], GOLD = [224, 178, 76], PALE = [238, 243, 250], M = 14, PW = 210;
+    const NAVY = [27,20,80], BLUE = [98,71,217], GOLD = [255,159,67], PALE = [238, 243, 250], M = 14, PW = 210;
     const logo = await logoDataUrl();
     const ahora = new Date(), fecha = ahora.toLocaleDateString("es-CL", { day: "2-digit", month: "long", year: "numeric" }) + " · " + ahora.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
     const cursos = [...new Set(AL().filter(a => !a.especial).map(a => a.curso))].sort((a, b) => a.localeCompare(b, "es"));
@@ -1663,8 +1716,8 @@ async function exportPDF(conEstado) {
     if (logo) { doc.setFillColor(255, 255, 255); doc.roundedRect(M, 7, 26, 32, 3, 3, "F"); const lw = 22, lh = lw * logo.h / logo.w; doc.addImage(logo.url, "PNG", M + 2, 7 + (32 - lh) / 2, lw, lh); }
     const tx = logo ? M + 34 : M;
     doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(21); doc.text("Listado de invitaciones", tx, 21);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(11.5); doc.text("Licenciatura 2026 · Colegio Marina de Chile, Concepción", tx, 29);
-    doc.setFontSize(9); doc.setTextColor(190, 212, 245); doc.text(fecha + (conEstado ? " · con estado de asistencia" : ""), tx, 36);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(11.5); doc.text(EV.nombre + " · Colegio Marina de Chile, Concepción", tx, 29);
+    doc.setFontSize(9); doc.setTextColor(214,200,255); doc.text(fecha + (conEstado ? " · con estado de asistencia" : ""), tx, 36);
 
     const chips = [["Alumnos", totalAl], ["Invitaciones", totalInv]];
     if (conEstado) chips.push(["Ya ingresaron", s.ingresados + " (" + pct(s.ingresados, s.total) + "%)"]);
@@ -1685,7 +1738,7 @@ async function exportPDF(conEstado) {
     const headerPag = () => {
       const n = doc.internal.getCurrentPageInfo().pageNumber; if (n === 1) return;
       doc.setFillColor(...NAVY); doc.rect(0, 0, PW, 11, "F"); doc.setFillColor(...GOLD); doc.rect(0, 11, PW, .8, "F");
-      doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.text("Licenciatura 2026 · Listado de invitaciones", M, 7.2);
+      doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.text(EV.nombre + " · Listado de invitaciones", M, 7.2);
     };
     const banda = (titulo, der) => {
       if (y > 250) { doc.addPage(); y = 20; }
@@ -1704,9 +1757,9 @@ async function exportPDF(conEstado) {
       });
       doc.autoTable({
         startY: y + 11, head: [head], body, margin: { left: M, right: M, top: 17, bottom: 16 }, theme: "plain",
-        styles: { font: "helvetica", fontSize: 8.3, cellPadding: { top: 2.1, bottom: 2.1, left: 2, right: 2 }, textColor: NAVY, lineColor: [221, 230, 242], lineWidth: { bottom: .2 }, valign: "middle" },
+        styles: { font: "helvetica", fontSize: 8.3, cellPadding: { top: 2.1, bottom: 2.1, left: 2, right: 2 }, textColor: NAVY, lineColor: [221,214,245], lineWidth: { bottom: .2 }, valign: "middle" },
         headStyles: { fillColor: NAVY, textColor: 255, fontStyle: "bold", fontSize: 7.6, halign: "center" },
-        alternateRowStyles: { fillColor: [248, 250, 253] },
+        alternateRowStyles: { fillColor: [250,248,255] },
         columnStyles: Object.assign({ 0: { cellWidth: 9, halign: "center" }, 1: { cellWidth: "auto", fontStyle: "bold" } },
           ...[2, 3, 4, 5, 6].map(c => ({ [c]: { cellWidth: 19, halign: "center", font: "courier", fontStyle: "bold", fontSize: 8.4 } })), conEstado ? { 7: { cellWidth: 15, halign: "center", fontStyle: "bold" } } : {}),
         didParseCell: d => {
@@ -1725,8 +1778,8 @@ async function exportPDF(conEstado) {
         startY: y + 11, margin: { left: M, right: M, top: 17, bottom: 16 }, theme: "plain",
         head: [["N.º", "Invitado", "Cargo", "Código"].concat(conEstado ? ["Estado"] : [])],
         body: especiales.map((a, i) => [String(i + 1), a.nombre, a.cargo || "—", a.invitaciones[0].codigo].concat(conEstado ? [a.ingresados ? "Ingresó" : "Pendiente"] : [])),
-        styles: { font: "helvetica", fontSize: 8.6, cellPadding: 2.2, textColor: NAVY, lineColor: [221, 230, 242], lineWidth: { bottom: .2 }, valign: "middle" },
-        headStyles: { fillColor: NAVY, textColor: 255, fontStyle: "bold", fontSize: 7.8 }, alternateRowStyles: { fillColor: [248, 250, 253] },
+        styles: { font: "helvetica", fontSize: 8.6, cellPadding: 2.2, textColor: NAVY, lineColor: [221,214,245], lineWidth: { bottom: .2 }, valign: "middle" },
+        headStyles: { fillColor: NAVY, textColor: 255, fontStyle: "bold", fontSize: 7.8 }, alternateRowStyles: { fillColor: [250,248,255] },
         columnStyles: { 0: { cellWidth: 9, halign: "center" }, 1: { fontStyle: "bold" }, 3: { font: "courier", fontStyle: "bold", cellWidth: 24, halign: "center" }, 4: { cellWidth: 22, halign: "center", fontStyle: "bold" } },
         didParseCell: d => { if (d.section === "body" && conEstado && especiales[d.row.index].ingresados) { d.cell.styles.fillColor = [220, 252, 231]; d.cell.styles.textColor = [21, 128, 61]; } },
         didDrawPage: headerPag
@@ -1734,11 +1787,11 @@ async function exportPDF(conEstado) {
     }
     const n = doc.getNumberOfPages();
     for (let i = 1; i <= n; i++) {
-      doc.setPage(i); doc.setDrawColor(221, 230, 242); doc.line(M, 285, PW - M, 285);
+      doc.setPage(i); doc.setDrawColor(221,214,245); doc.line(M, 285, PW - M, 285);
       doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(120, 135, 155);
       doc.text("Documento de uso interno · contiene datos de estudiantes", M, 290); doc.text("Página " + i + " de " + n, PW - M, 290, { align: "right" });
     }
-    const nombre = "Listado_invitaciones_Licenciatura_2026" + (conEstado ? "_con_asistencia" : "") + ".pdf";
+    const nombre = "Listado_invitaciones_Transicion_2026" + (conEstado ? "_con_asistencia" : "") + ".pdf";
     if (window.__PDF_PREVIEW || new URLSearchParams(location.search).has("preview")) { window.__pdfUrl = doc.output("bloburl"); window.__pdfPages = n; location.href = window.__pdfUrl; return; }
     doc.save(nombre); msg.textContent = "✔ PDF generado: " + nombre;
   } catch (e) { if (!onAuthFail(e)) msg.textContent = "✖ " + e.message; }
@@ -1788,18 +1841,36 @@ function fitText(ctx, txt, maxW, size, min, weight, family) {
   let s = size; do { ctx.font = `${weight} ${s}px ${family}`; if (ctx.measureText(txt).width <= maxW || s <= min) break; s -= 2; } while (true); return s;
 }
 /** Dibuja la invitación (arte del colegio + QR + nombre/cargo). crop=true → proporción 11×15 cm para imprimir. */
+/** Fecha, lugar y foto(s) del curso (8° A / 8° B) en el centro de la invitación. */
+async function marcoFotos(ctx, inv, off) {
+  const dy = -off, L = cursoLetra(inv.curso), letras = L ? [L] : ["A", "B"], fam = "Georgia, 'Times New Roman', serif";
+  ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  let s = 44; ctx.font = `700 ${s}px ${fam}`; while (s > 24 && ctx.measureText(EV.fecha).width > 1100) { s -= 2; ctx.font = `700 ${s}px ${fam}`; }
+  ctx.fillStyle = "#1b1450"; ctx.fillText(EV.fecha, 620, 706 + dy);
+  s = 30; ctx.font = `500 ${s}px ${fam}`; while (s > 18 && ctx.measureText(EV.lugar).width > 1100) { s -= 2; ctx.font = `500 ${s}px ${fam}`; }
+  ctx.fillStyle = "#4a4577"; ctx.fillText(EV.lugar, 620, 752 + dy);
+  const n = letras.length, cw = n === 1 ? 1000 : 480, gap = 40, y0 = 790 + dy, ch = 620;
+  for (let k = 0; k < n; k++) {
+    const x = 120 + k * (cw + gap), img = await cargaFoto(letras[k]);
+    ctx.save(); ctx.shadowColor = "rgba(27,20,80,.28)"; ctx.shadowBlur = 26; ctx.shadowOffsetY = 8; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(x, y0, cw, ch, 26); ctx.fill(); ctx.restore();
+    pintaFoto(ctx, img, x + 26, y0 + 26, cw - 52, ch - 130, 16, "8° " + letras[k]);
+    ctx.fillStyle = "#1b1450"; ctx.textAlign = "center"; ctx.font = `700 46px ${fam}`; ctx.fillText("8° " + letras[k], x + cw / 2, y0 + ch - 42);
+  }
+  ctx.restore();
+}
 async function drawInvitation(inv, crop) {
   const W = 1240, H = crop ? 1691 : 1748, off = crop ? 28 : 0;
   const c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d");
   const bg = await loadImg("fondo.jpg");
-  ctx.fillStyle = "#f1f1ef"; ctx.fillRect(0, 0, W, H); if (bg) ctx.drawImage(bg, 0, -off, W, 1748);
+  ctx.fillStyle = "#faf7ff"; ctx.fillRect(0, 0, W, H); if (bg) ctx.drawImage(bg, 0, -off, W, 1748);
+  await marcoFotos(ctx, inv, off);
   const size = crop ? 226 : 244, top = crop ? 1442 : 1486, left = 60;
-  ctx.save(); ctx.shadowColor = "rgba(16,39,68,.35)"; ctx.shadowBlur = 18; ctx.fillStyle = "#fff";
+  ctx.save(); ctx.shadowColor = "rgba(27,20,80,.35)"; ctx.shadowBlur = 18; ctx.fillStyle = "#fff";
   ctx.beginPath(); ctx.roundRect(left, top, size, size, 28); ctx.fill(); ctx.restore();
   const qr = qrcode(0, "Q"); qr.addData((inv.codigo + "-" + inv.token).toUpperCase(), "Alphanumeric"); qr.make();
   const n = qr.getModuleCount(), pad = 20, mod = Math.floor((size - 2 * pad) / n), qs = mod * n, qx = left + (size - qs) / 2, qy = top + (size - qs) / 2;
   ctx.fillStyle = "#000"; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) ctx.fillRect(qx + k * mod, qy + r * mod, mod, mod);
-  const tx = left + size + 34, maxW = 700 - tx, fam = "Georgia, 'Times New Roman', serif"; ctx.fillStyle = "#102744"; ctx.textBaseline = "alphabetic";
+  const tx = left + size + 34, maxW = 700 - tx, fam = "Georgia, 'Times New Roman', serif"; ctx.fillStyle = "#1b1450"; ctx.textBaseline = "alphabetic";
   const especial = inv.tipo === "ESPECIAL", nombre = inv.invitado, y0 = top + size * .67;
   if (nombre) {
     ctx.font = ""; const s1 = fitText(ctx, nombre, maxW, 42, 22, "bold", fam); ctx.font = `bold ${s1}px ${fam}`; ctx.fillText(nombre, tx, y0);
@@ -1821,7 +1892,7 @@ async function compartir(inv) {
   const c = await drawInvitation(inv, false);
   c.toBlob(async b => {
     const f = new File([b], `Invitacion_${inv.codigo}.png`, { type: "image/png" });
-    if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f], title: "Invitación Licenciatura 2026" }); } catch {} } else descargarPNG(inv);
+    if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f], title: "Invitación Transición 2026" }); } catch {} } else descargarPNG(inv);
   }, "image/png");
 }
 /* miniaturas: se dibujan solo cuando entran en pantalla (listas grandes) */
@@ -2007,7 +2078,23 @@ function fillPdfQue() {
   const s = state.stats; if (!s) return; const sel = $("#pdfCurso").value;
   const cursos = s.cursos.map(c => c.curso).filter(c => c !== CURSO_ESPECIAL && c !== "Invitaciones extra");
   $("#pdfCurso").innerHTML = `<option value="*">Todos los cursos</option>` + cursos.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(""); if (sel) $("#pdfCurso").value = sel;
-}async function pdfInvitaciones(items, nombre, progreso) {
+}const _fdu = {};
+async function fotoDataUrl(letra, w, h) {   // foto recortada del curso (o recuadro provisional) como imagen para el PDF
+  const k = letra + w + "x" + h; if (_fdu[k]) return _fdu[k];
+  const c = document.createElement("canvas"); c.width = w; c.height = h; pintaFoto(c.getContext("2d"), await cargaFoto(letra), 0, 0, w, h, 0, "8° " + letra); return (_fdu[k] = c.toDataURL("image/jpeg", .88));
+}
+async function marcoFotosPdf(doc, it, ox, oy, s) {
+  const L = cursoLetra(it.curso), letras = L ? [L] : ["A", "B"], n = letras.length, cw = n === 1 ? 1000 : 480, gap = 40;
+  doc.setFont("times", "bold"); doc.setFontSize(9.6); doc.setTextColor(27, 20, 80); doc.text(EV.fecha, ox + 620 * s, oy + 706 * s, { align: "center", maxWidth: 100 });
+  doc.setFont("times", "normal"); doc.setFontSize(7.2); doc.setTextColor(74, 69, 119); doc.text(EV.lugar, ox + 620 * s, oy + 752 * s, { align: "center", maxWidth: 100 });
+  for (let k = 0; k < n; k++) {
+    const x = 120 + k * (cw + gap), pw = cw - 52, ph = 490;
+    doc.setFillColor(255, 255, 255); doc.setDrawColor(221, 214, 245); doc.setLineWidth(.2); doc.roundedRect(ox + x * s, oy + 790 * s, cw * s, 620 * s, 2.2, 2.2, "FD");
+    doc.addImage(await fotoDataUrl(letras[k], pw, ph), "JPEG", ox + (x + 26) * s, oy + 816 * s, pw * s, ph * s);
+    doc.setFont("times", "bold"); doc.setFontSize(11.5); doc.setTextColor(27, 20, 80); doc.text("8° " + letras[k], ox + (x + cw / 2) * s, oy + (790 + 620 - 42) * s, { align: "center" });
+  }
+}
+async function pdfInvitaciones(items, nombre, progreso) {
   const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const W = 110, H = 150, GAP = 4, PW = 297, PH = 210, BL = 1.2, mx = (PW - 2 * W - GAP) / 2, my = (PH - H) / 2;
   const img = await loadImg("fondo.jpg"); let bg = null;
@@ -2021,6 +2108,7 @@ function fillPdfQue() {
       doc.saveGraphicsState(); doc.rect(x - BL, y - BL, W + 2 * BL, H + 2 * BL, null); doc.clip(); doc.discardPath();
       const iw = W + 2 * BL, ih = iw * 1748 / 1240; doc.addImage(bg, "JPEG", x - BL, y - BL - (ih - (H + 2 * BL)) / 2, iw, ih, "fondo"); doc.restoreGraphicsState();
     }
+    { const iw2 = W + 2 * BL, ih2 = iw2 * 1748 / 1240; await marcoFotosPdf(doc, it, x - BL, y - BL - (ih2 - (H + 2 * BL)) / 2, iw2 / 1240); }
     const qs = 17, qx0 = x + .042 * W, qy0 = y + .863 * H, pad = 1.8;
     doc.setFillColor(255, 255, 255); doc.roundedRect(qx0, qy0, qs, qs, 2.5, 2.5, "F");
     const qr = qrcode(0, "Q"); qr.addData((it.codigo + "-" + it.token).toUpperCase(), "Alphanumeric"); qr.make();
@@ -2029,7 +2117,7 @@ function fillPdfQue() {
     const lab = it.tipo === "EXTRA" ? "Invitación extra" : it.tipo === "ADICIONAL" ? "Invitación adicional" : it.tipo === "ESPECIAL" ? "Invitado especial" : "Invitación " + it.numero + " de 5";
     const tx = x + .235 * W, maxW = W * .42, base = y + .928 * H + 2.9, cod = "Código " + it.codigo + " · uso único";
     const ajusta = (txt, estilo, size) => { doc.setFont("times", estilo); let sz = size; doc.setFontSize(sz); while (sz > 5.5 && doc.getTextWidth(txt) > maxW) { sz -= .4; doc.setFontSize(sz); } };
-    doc.setTextColor(16, 39, 68);
+    doc.setTextColor(27,20,80);
     if (it.invitado || it.tipo === "ESPECIAL") {      // invitados: nombre y cargo bajo el QR
       const nom = it.invitado || lab; ajusta(nom, "bold", 9.6); doc.text(nom, tx, base);
       if (it.cargo) { ajusta(it.cargo, "italic", 7.6); doc.text(it.cargo, tx, base + 3.2); }
@@ -2060,7 +2148,7 @@ $("#btnPdfAl").onclick = async () => {
     msg.textContent = `✔ PDF listo: ${items.length} invitaciones en ${Math.ceil(items.length / 2)} hojas.`;
   } catch (e) { if (!onAuthFail(e)) msg.textContent = "✖ " + e.message; } finally { $("#btnPdfAl").disabled = false; }
 };function seg(w) { ["Alu", "Imp", "Team"].forEach(k => { $("#seg" + k).classList.toggle("on", k.toLowerCase() === w); $("#pane" + k).hidden = k.toLowerCase() !== w; }); if (w === "team") loadFun(); else if (w === "alu") loadAlu(); }
-/* ───────── Asistencia de alumnos graduados: quién falta, quién está y quién está ausente ───────── */
+/* ───────── Asistencia de estudiantes de 8°: quién falta, quién está y quién está ausente ───────── */
 const asEstado = r => r.used ? "p" : esAus(r) ? "a" : "f";
 const asOpen = { f: true, a: true, p: false };
 function renderAsist() {
@@ -2068,7 +2156,7 @@ function renderAsist() {
   const G = []; state.inv.forEach(r => { if (r.t === "GRADUADO") G.push(r); });
   const cnt = { p: 0, a: 0, f: 0 }; G.forEach(r => cnt[asEstado(r)]++);
   $("#asP").textContent = cnt.p; $("#asF").textContent = cnt.f; $("#asA").textContent = cnt.a;
-  const esp = G.length - cnt.a; $("#asBar").style.width = pct(cnt.p, esp) + "%"; $("#asTxt").textContent = G.length ? `${cnt.p} de ${esp} esperados ya llegaron (${pct(cnt.p, esp)}%)` : "Aún no hay alumnos graduados cargados (el administrador los crea en Admin → Alumnos).";
+  const esp = G.length - cnt.a; $("#asBar").style.width = pct(cnt.p, esp) + "%"; $("#asTxt").textContent = G.length ? `${cnt.p} de ${esp} esperados ya llegaron (${pct(cnt.p, esp)}%)` : "Aún no hay estudiantes de 8° cargados (el administrador los crea en Admin → Alumnos).";
   const cursos = [...new Set(G.map(r => r.cu))].sort((a, b) => a.localeCompare(b, "es")), sc = $("#asCurso"), cur = sc.value || "*", key = cursos.map(c => c + G.filter(r => r.cu === c && asEstado(r) === "f").length).join("|");
   if (sc.dataset.k !== key) { sc.dataset.k = key; sc.innerHTML = `<option value="*">Todos los cursos</option>` + cursos.map(c => `<option value="${esc(c)}">${esc(c)} · faltan ${G.filter(r => r.cu === c && asEstado(r) === "f").length}</option>`).join(""); sc.value = cursos.includes(cur) ? cur : "*"; }
   const q = nrm($("#asQ").value), cs = sc.value;
@@ -2082,7 +2170,7 @@ function renderAsist() {
   const sec = (k, titulo, e) => {
     const l = vis.filter(r => asEstado(r) === e); if (!l.length) return "";
     const m = new Map(); l.sort((a, b) => a.cu.localeCompare(b.cu, "es") || a.s.localeCompare(b.s, "es")).forEach(r => { if (!m.has(r.cu)) m.set(r.cu, []); m.get(r.cu).push(r); });
-    return `<details class="as-sec ${e}" data-k="${e}"${asOpen[e] ? " open" : ""}><summary><span>${titulo}</span><b>${l.length}</b></summary>${[...m].map(([cu, a]) => `<div class="as-cuh"><span>${esc(cu)}</span><span>${a.length}</span></div>${a.map(r => fila(r, e)).join("")}`).join("")}</details>`;
+    return `<details class="as-sec ${e}" data-k="${e}"${asOpen[e] ? " open" : ""}><summary><span>${titulo}</span><b>${l.length}</b></summary>${[...m].map(([cu, a]) => `<div class="as-cuh"><span>${fotoMini(cu)}${esc(cu)}</span><span>${a.length}</span></div>${a.map(r => fila(r, e)).join("")}`).join("")}</details>`;
   };
   $("#asList").innerHTML = (sec("f", "⏳ Faltan por llegar", "f") + sec("a", "✖ Ausentes", "a") + sec("p", "✔ Presentes", "p")) || `<p class="muted">Sin resultados.</p>`;
 }
@@ -2098,7 +2186,7 @@ $("#asList").addEventListener("click", async e => {
     sala.plan = null; renderMini(); renderAsist();
   } catch (er) { if (!onAuthFail(er)) alert(er.message); b.disabled = false; }
 });
-/* ───────── Alumnos graduados: lista, RUT, butaca, ausentes y correo ───────── */
+/* ───────── Estudiantes de 8°: lista, RUT, butaca, ausentes y correo ───────── */
 let gradData = [], gradSel = new Set(), gradFiltro = "all";
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 const rutCorreo = rut => { const r = String(rut || "").trim().toLowerCase().replace(/[.\s]/g, ""); return r ? r + DOMINIO : ""; };
@@ -2117,18 +2205,18 @@ function qrDataUrl(texto, px = 440) {
 function correoAlumnoHtml(g, o) {      // o = { persona, extra, qr, banner } (qr / banner: "cid:…" para enviar o data URL para la vista previa)
   const d = nombreAlumno(g.nombre), but = g.butaca ? butacaTxt(g.butaca) : "";
   const F = "Georgia,'Times New Roman',serif";
-  return `<div style="margin:0;padding:18px 8px;background:#f1f1ef;font-family:${F};color:#102744"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden"><tr><td>
+  return `<div style="margin:0;padding:18px 8px;background:#faf7ff;font-family:${F};color:#1b1450"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden"><tr><td>
 ${o.banner ? `<img src="${o.banner}" alt="" width="600" style="display:block;width:100%;height:auto;border:0">` : ""}
-<div style="padding:22px 26px 6px"><div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#6b7c93">Ceremonia de Licenciatura 2026</div>
+<div style="padding:22px 26px 6px"><div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#6d6794">${esc(EV.largo)}</div>
 <h1 style="margin:6px 0 10px;font-size:25px;line-height:1.2">${esc(d.sal)} ${esc(d.corto)}:</h1>
-<p style="margin:0 0 10px;font-size:16px;line-height:1.5">Te esperamos en tu ceremonia de licenciatura el <b>lunes 23 de noviembre a las 10:30 hrs</b>, en el <b>Teatro Bío Bío, Concepción</b>. Este es tu pase como <b>alumno graduado</b>.</p>
+<p style="margin:0 0 10px;font-size:16px;line-height:1.5">Te esperamos en tu <b>${esc(EV.largo)}</b>: <b>${esc(EV.fecha)}</b>, en <b>${esc(EV.lugar)}</b>. Este es tu pase como <b>estudiante de 8°</b>.</p>
 ${o.extra ? `<p style="margin:0 0 10px;font-size:16px;line-height:1.5">${esc(o.extra)}</p>` : ""}</div>
-<div style="padding:6px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid #102744;border-radius:12px"><tr><td align="center" style="padding:16px">
+<div style="padding:6px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid #1b1450;border-radius:12px"><tr><td align="center" style="padding:16px">
 <img src="${o.qr}" alt="Tu código QR" width="220" height="220" style="display:block;width:220px;height:220px;border:0">
-<div style="margin-top:8px;font-size:15px"><b>${esc(d.completo)}</b></div><div style="font-size:14px;color:#51627a">${esc(g.curso || "")} · Código ${esc(g.codigo)}</div></td></tr></table></div>
+<div style="margin-top:8px;font-size:15px"><b>${esc(d.completo)}</b></div><div style="font-size:14px;color:#5a5380">${esc(g.curso || "")} · Código ${esc(g.codigo)}</div></td></tr></table></div>
 <div style="padding:14px 26px 4px"><div style="background:#fdf3d7;border-left:5px solid #c9971c;border-radius:8px;padding:12px 14px"><div style="font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#7a5a08">Tu butaca</div>
 <div style="font-size:21px;font-weight:bold">${but ? esc(but) : "Se te indicará el día de la ceremonia"}</div></div></div>
-<div style="padding:12px 26px 24px"><div style="background:#e8f1fb;border-left:5px solid #2d6cb5;border-radius:8px;padding:12px 14px;font-size:16px;line-height:1.5"><b>Al llegar al teatro</b>, acércate a <b>${o.persona ? esc(personasTexto(o.persona)) : "la persona encargada"}</b> para que te ${listaPersonas(o.persona).length > 1 ? "pasen" : "pase"} lista con este código QR. Puedes mostrarlo desde tu celular o impreso.</div></div>
+<div style="padding:12px 26px 24px"><div style="background:#efeaff;border-left:5px solid #6247d9;border-radius:8px;padding:12px 14px;font-size:16px;line-height:1.5"><b>Al llegar al teatro</b>, acércate a <b>${o.persona ? esc(personasTexto(o.persona)) : "la persona encargada"}</b> para que te ${listaPersonas(o.persona).length > 1 ? "pasen" : "pase"} lista con este código QR. Puedes mostrarlo desde tu celular o impreso.</div></div>
 </td></tr></table></div>`;
 }
 async function armaCorreoAlumno(g, ops) {
@@ -2144,7 +2232,7 @@ function vistaPrevia(para, asunto, vista, textoOk, soloVer) {
     const fin = v => { m.remove(); res(v); }; m.querySelector("[data-n]").onclick = () => fin(false); const y = m.querySelector("[data-y]"); if (y) y.onclick = () => fin(true);
   });
 }
-const ASUNTO_INV = "Invitación a la Licenciatura 2026 · Colegio Marina de Chile";
+const ASUNTO_INV = "Invitación · " + EV.nombre + " · Colegio Marina de Chile";
 /** Ventana con cómo se verá el correo y cuenta regresiva: si no se hace nada, se envía; «Anular» cancela el envío. */
 function previaEnvio({ para, asunto, html, resumen = "", seg = 10 }) {
   return new Promise(res => {
@@ -2161,20 +2249,20 @@ function previaEnvio({ para, asunto, html, resumen = "", seg = 10 }) {
 /** Maqueta del correo de invitación (igual al que arma el servidor) para la vista previa. */
 function htmlInvitacion(o) {
   const F = "Georgia,'Times New Roman',serif", n = o.imgs.length, but = o.butaca ? butacaTxt(o.butaca) : "";
-  return `<div style="background:#e9eef6;padding:18px 10px;font-family:${F}"><div style="max-width:600px;margin:auto;background:#f1f1ef;border:1px solid #d7dfeb;border-radius:16px;overflow:hidden">` +
-    (o.banner ? `<img src="${o.banner}" alt="" style="width:100%;display:block;border:0">` : `<div style="background:#0b1f3a;color:#fff;padding:22px;text-align:center;letter-spacing:3px">COLEGIO MARINA DE CHILE</div>`) +
-    `<div style="padding:4px 28px 0;text-align:center;color:#102744"><div style="letter-spacing:3px;font-size:12px">TE INVITAMOS A CELEBRAR NUESTRA</div><div style="font-size:36px;font-style:italic;margin:4px 0 2px">Licenciatura 2026</div></div>` +
-    `<div style="padding:14px 30px 6px;color:#102744;font-size:15px;line-height:1.6"><p style="margin:0 0 10px">${esc(o.saludo || "Estimado/a")} <b>${esc(o.nombre || "invitado/a")}</b>${o.cargo ? " (" + esc(o.cargo) + ")" : ""},</p>` +
-    `<p style="margin:0 0 10px">El Colegio Marina de Chile tiene el agrado de invitarle a nuestra ceremonia de licenciatura, que se realizará el <b>lunes 23 de noviembre a las 10:30 horas</b> en el <b>Teatro Bío Bío</b> (Avda. Cardenal Raúl Silva Henríquez 477, Concepción).</p>` +
-    (o.mensaje ? `<p style="margin:0 0 10px;background:#e4ecf8;border-left:4px solid #2f5fa7;padding:10px 14px;border-radius:6px">${esc(o.mensaje)}</p>` : "") +
+  return `<div style="background:#efeaff;padding:18px 10px;font-family:${F}"><div style="max-width:600px;margin:auto;background:#faf7ff;border:1px solid #ddd6f5;border-radius:16px;overflow:hidden">` +
+    (o.banner ? `<img src="${o.banner}" alt="" style="width:100%;display:block;border:0">` : `<div style="background:#1b1450;color:#fff;padding:22px;text-align:center;letter-spacing:3px">COLEGIO MARINA DE CHILE</div>`) +
+    `<div style="padding:4px 28px 0;text-align:center;color:#1b1450"><div style="letter-spacing:3px;font-size:12px">TE INVITAMOS A CELEBRAR NUESTRA</div><div style="font-size:36px;font-style:italic;margin:4px 0 2px">${esc(EV.nombre)}</div></div>` +
+    `<div style="padding:14px 30px 6px;color:#1b1450;font-size:15px;line-height:1.6"><p style="margin:0 0 10px">${esc(o.saludo || "Estimado/a")} <b>${esc(o.nombre || "invitado/a")}</b>${o.cargo ? " (" + esc(o.cargo) + ")" : ""},</p>` +
+    `<p style="margin:0 0 10px">El Colegio Marina de Chile tiene el agrado de invitarle a la <b>${esc(EV.largo)}</b>, que se realizará <b>${esc(EV.fecha)}</b> en <b>${esc(EV.lugar)}</b>.</p>` +
+    (o.mensaje ? `<p style="margin:0 0 10px;background:#ece7ff;border-left:4px solid #6247d9;padding:10px 14px;border-radius:6px">${esc(o.mensaje)}</p>` : "") +
     `<p style="margin:0 0 6px">${n > 1 ? `Le enviamos <b>${n} invitaciones</b>: cada una tiene su propio código QR, es de <b>uso único</b> y sirve para una persona. Preséntelas desde el teléfono o impresas.` : `Para ingresar, presente el código QR de la invitación, desde su teléfono o impresa. Es de <b>uso único</b> y personal.`}</p>` +
-    (but ? `<p style="margin:12px 0 6px;background:#fff7e0;border:2px solid #e0b24c;border-radius:12px;padding:12px 16px;text-align:center">Su butaca reservada:<br><b style="font-size:19px">${esc(but)}</b></p>` : "") + `</div>` +
+    (but ? `<p style="margin:12px 0 6px;background:#fff7e0;border:2px solid #ff9f43;border-radius:12px;padding:12px 16px;text-align:center">Su butaca reservada:<br><b style="font-size:19px">${esc(but)}</b></p>` : "") + `</div>` +
     o.imgs.map(src => `<div style="text-align:center;padding:8px 30px 18px"><img src="${src}" alt="Invitación" style="width:310px;max-width:100%;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.25)"></div>`).join("") + `</div></div>`;
 }
-const ASUNTO_AL = "Tu invitación y tu butaca · Licenciatura 2026";
+const ASUNTO_AL = "Tu invitación y tu butaca · " + EV.nombre;
 const opsAlumno = () => ({ persona: $("#aluPersona").value.trim(), extra: $("#aluMsgExtra").value.trim() });
-try { $("#aluPersona").value = localStorage.getItem("personaLista") || ""; } catch {}
-$("#aluPersona").oninput = () => { try { localStorage.setItem("personaLista", $("#aluPersona").value); } catch {} };
+try { $("#aluPersona").value = localStorage.getItem("ceremonias.personaLista") || ""; } catch {}
+$("#aluPersona").oninput = () => { try { localStorage.setItem("ceremonias.personaLista", $("#aluPersona").value); } catch {} };
 async function guardarCfg(msg) { try { await api("cfg_set", { hi: $("#aluHora").value, personas: $("#aluPersona").value.trim() }); state.hi = $("#aluHora").value; renderMini(); if ($("#paneAlu") && !$("#paneAlu").hidden) renderAlu(); if (msg) msg.textContent = "✔ Guardado" + (state.hi ? ": pasada esa hora, los alumnos sin marca quedan ausentes." : "."); } catch (e) { if (!onAuthFail(e) && msg) msg.textContent = "✖ " + e.message; } }
 $("#aluPersona").onchange = () => guardarCfg();
 $("#aluCfgOk").onclick = () => guardarCfg($("#aluCfgMsg"));
@@ -2182,7 +2270,7 @@ $("#aluCfgNo").onclick = () => { $("#aluHora").value = ""; guardarCfg($("#aluCfg
 async function enviarCorreoAlumno(g, ops) {
   const correo = g.correo || rutCorreo(g.rut); if (!correo) throw new Error("Sin RUT/correo");
   const a = await armaCorreoAlumno(g, ops), images = { qr: a.qr }; if (a.banner) images.banner = a.banner;
-  await apiPost("mail_html", { code: g.codigo, correo, nombre: g.nombre, asunto: ASUNTO_AL, texto: `Tu invitación como alumno graduado. Butaca: ${g.butaca ? butacaTxt(g.butaca) : "por indicar"}.`, html: a.html, images });
+  await apiPost("mail_html", { code: g.codigo, correo, nombre: g.nombre, asunto: ASUNTO_AL, texto: `Tu invitación como estudiante de 8°. Butaca: ${g.butaca ? butacaTxt(g.butaca) : "por indicar"}.`, html: a.html, images });
   g.enviado = nowStr();
 }
 const recG = g => state.inv.get(String(g.codigo).toUpperCase());
@@ -2204,7 +2292,7 @@ async function loadAlu() {
 }
 function renderAlu() {
   const q = nrm($("#aluBuscar").value), sin = gradData.filter(g => !g.butaca).length, aus = gradData.filter(g => estadoG(g) === "aus").length, llegaron = gradData.filter(g => estadoG(g) === "ok").length;
-  $("#aluMsg").textContent = gradData.length ? `${gradData.length} alumnos · ${llegaron} ya llegaron · ${aus} ausentes · ${sin} sin butaca · ${gradData.filter(g => g.enviado).length} con correo enviado` : "Aún no hay alumnos graduados: pulsa «Crear lista desde los alumnos».";
+  $("#aluMsg").textContent = gradData.length ? `${gradData.length} alumnos · ${llegaron} ya llegaron · ${aus} ausentes · ${sin} sin butaca · ${gradData.filter(g => g.enviado).length} con correo enviado` : "Aún no hay estudiantes de 8°: pulsa «Crear lista desde los alumnos».";
   $$("#aluTabs button").forEach(b => b.classList.toggle("on", b.dataset.af === gradFiltro));
   const cursos = [...new Set(gradData.map(g => g.curso))].sort((a, b) => a.localeCompare(b, "es")), sc = $("#aluCurso"), cur = sc.value || "*";
   if (sc.dataset.k !== cursos.join("|")) { sc.dataset.k = cursos.join("|"); sc.innerHTML = `<option value="*">Todos los cursos (${gradData.length})</option>` + cursos.map(c => `<option value="${esc(c)}">${esc(c)} (${gradData.filter(g => g.curso === c).length})</option>`).join(""); sc.value = cursos.includes(cur) ? cur : "*"; }
@@ -2250,7 +2338,7 @@ $("#aluSelTodos").onclick = () => { gradData.forEach(g => gradSel.add(g.codigo))
 $("#aluSelSin").onclick = () => { gradSel.clear(); gradData.filter(g => g.rut && !g.enviado).forEach(g => gradSel.add(g.codigo)); renderAlu(); };
 $("#aluSelNada").onclick = () => { gradSel.clear(); renderAlu(); };
 $("#aluCrear").onclick = async () => {
-  if (!confirm("Se creará un alumno graduado (con su QR) por cada alumno de la lista que aún no lo tenga. ¿Continuar?")) return;
+  if (!confirm("Se creará un estudiante de 8° (con su QR) por cada alumno de la lista que aún no lo tenga. ¿Continuar?")) return;
   $("#aluMsg").textContent = "Creando…"; try { const r = await api("grad_crear"); await loadCheck(); await loadAlu(); $("#aluMsg").textContent = `✔ ${r.creados} alumnos creados. ` + $("#aluMsg").textContent; } catch (e) { if (!onAuthFail(e)) $("#aluMsg").textContent = "✖ " + e.message; }
 };
 $("#aluNuevo").onclick = () => { const b = $("#aluNuevoBox"); b.style.display = b.style.display === "none" ? "" : "none"; };
@@ -2267,8 +2355,8 @@ $("#aluQuitaX").onclick = async () => {
 $("#aluAuto").onclick = async () => {
   const pl = planSala(), libres = pl.reg.a.map(i => SALA.seats[i].key), pend = gradData.filter(g => !g.butaca && estadoG(g) !== "aus").sort((a, b) => a.curso.localeCompare(b.curso, "es") || a.nombre.localeCompare(b.nombre, "es"));
   if (!pend.length) { $("#aluMsg").textContent = "Todos los alumnos ya tienen butaca."; return; }
-  if (pend.length > libres.length) { $("#aluMsg").textContent = `Faltan butacas: ${pend.length} alumnos y solo ${libres.length} en la zona de graduados (puedes ampliarla con «Editar butacas» en el mapa).`; return; }
-  if (!confirm(`Se asignarán ${pend.length} butacas a los alumnos sin butaca, en orden de curso y nombre, dentro de la zona de graduados (piso 2, lado par). ¿Continuar?`)) return;
+  if (pend.length > libres.length) { $("#aluMsg").textContent = `Faltan butacas: ${pend.length} alumnos y solo ${libres.length} en la zona de estudiantes de 8° (puedes ampliarla con «Editar butacas» en el mapa).`; return; }
+  if (!confirm(`Se asignarán ${pend.length} butacas a los alumnos sin butaca, en orden de curso y nombre, dentro de la zona de estudiantes de 8° (piso 2, lado par). ¿Continuar?`)) return;
   const map = {}; pend.forEach((g, k) => { map[g.codigo] = libres[k]; });
   $("#aluMsg").textContent = "Asignando…";
   try { await apiPost("grad_butacas", { map }); pend.forEach(g => { g.butaca = map[g.codigo]; const r = recG(g); if (r) r.b = g.butaca; }); sala.plan = null; updateSala(true); renderAlu(); $("#aluMsg").textContent = `✔ ${pend.length} butacas asignadas. ` + $("#aluMsg").textContent; }
@@ -2276,7 +2364,7 @@ $("#aluAuto").onclick = async () => {
 };
 $("#aluEnviar").onclick = async () => {
   const out = $("#aluOut"), ops = opsAlumno(), sel = gradData.filter(g => gradSel.has(g.codigo));
-  if (!gradData.length) { out.textContent = "Aún no hay alumnos graduados: crea la lista arriba."; return; }
+  if (!gradData.length) { out.textContent = "Aún no hay estudiantes de 8°: crea la lista arriba."; return; }
   if (!sel.length) {      // sin selección: se muestra igual la vista previa del primero de la lista
     const v = lastVis[0] || gradData[0], a = await armaCorreoAlumno(v, ops);
     out.textContent = "No has marcado a nadie, así que te muestro cómo se ve el correo (de " + v.nombre + "). Pulsa «Todos» o marca casillas para enviar.";
@@ -2346,7 +2434,7 @@ $("#aluFile").onchange = async e => {
     let lista = []; for (const fl of files) lista = lista.concat(/\.pdf$/i.test(fl.name) ? await leerPdfLista(fl) : await leerTablaLista(fl));
     if (!lista.length) { out.textContent = "No encontré alumnos con RUT en ese archivo. Debe ser la «Lista de Curso» del SIGE (PDF) o una planilla con columnas de RUT y nombre."; return; }
     impAlu = emparejaLista(lista); const si = impAlu.filter(x => x.g), no = impAlu.filter(x => !x.g);
-    out.innerHTML = `Leí <b>${lista.length}</b> alumnos con RUT en ${files.length} archivo(s). Coinciden con alumnos graduados: <b>${si.length}</b>.` + (no.length ? ` Sin coincidencia: <b>${no.length}</b> (${esc(no.slice(0, 6).map(x => x.nombre).join("; "))}${no.length > 6 ? "…" : ""}).` : "");
+    out.innerHTML = `Leí <b>${lista.length}</b> alumnos con RUT en ${files.length} archivo(s). Coinciden con estudiantes de 8°: <b>${si.length}</b>.` + (no.length ? ` Sin coincidencia: <b>${no.length}</b> (${esc(no.slice(0, 6).map(x => x.nombre).join("; "))}${no.length > 6 ? "…" : ""}).` : "");
     $("#aluImpOk").textContent = `Cargar ${si.length} RUT`; $("#aluImpOk").hidden = !si.length;
   } catch (er) { out.textContent = "✖ " + er.message; }
 };

@@ -1,0 +1,140 @@
+"use strict";
+const el = id => document.getElementById(id);
+const fresh = () => crypto.randomUUID().replace(/-/g, "");
+const defaultType = "Ceremonia de transición de 8° básico";
+let pin = localStorage.getItem("ceremonias.pin") || "";
+let events = [], admin = false, selected = "", tickets = [], batch = fresh(), stream, busy = false;
+const url = localStorage.getItem("ceremonias.url") || window.CONFIG.APPS_SCRIPT_URL;
+async function api(action, body = {}) {
+  if (!url) throw Error("Configura la URL /exec en config.js o en los ajustes del panel.");
+  const response = await fetch(url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action, pin, ...body})});
+  const data = await response.json();
+  if (!data.ok) throw Error(data.error || "No se pudo completar la operación.");
+  return data;
+}
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  el("status").textContent = "Procesando…";
+  el("desk").inert = el("login").inert = true;
+  try { el("status").textContent = await task() || ""; }
+  catch (error) { el("status").textContent = error.message; }
+  finally { busy = false; el("desk").inert = el("login").inert = false; }
+}
+function preview() {
+  el("pType").textContent = el("type").value || defaultType;
+  const d = el("day").value;
+  const date = d ? new Date(d+"T12:00:00").toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long",year:"numeric"}) : "";
+  el("pDate").textContent = [date,el("time").value].filter(Boolean).join(" · ");
+  el("pPlace").textContent = el("place").value;
+}
+function report() {
+  const groups = new Map();
+  let used = 0;
+  for (const t of tickets) {
+    const g = groups.get(t.student) || {name:t.name, total:0, used:0};
+    g.total++; if (t.used) { g.used++; used++; }
+    groups.set(t.student,g);
+  }
+  const avg = groups.size ? (used/groups.size).toLocaleString("es-CL",{maximumFractionDigits:2}) : "0";
+  el("metric").textContent = avg+" invitados por estudiante · "+used+" ingresos · "+groups.size+" estudiantes";
+  el("rows").replaceChildren();
+  for (const [code,g] of groups) {
+    const row = el("rows").insertRow();
+    for (const value of [g.name+" ("+code+")",g.total,g.used]) row.insertCell().textContent = value;
+  }
+  el("print").disabled = !tickets.length;
+}
+function stopCamera() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; el("video").hidden = true; el("video").srcObject = null; el("camera").textContent = "Leer QR";
+}
+async function openEvent(id) {
+  stopCamera(); tickets = []; selected = id || fresh();
+  const meta = events.find(e=>e.id===id);
+  for (const k of ["type","day","time","place"]) el(k).value = meta?.[k] || (k==="type" ? defaultType : "");
+  el("events").value = id || "";
+  el("editor").hidden = !admin; el("issue").hidden = el("report").hidden = true;
+  el("check").hidden = !meta; el("preview").hidden = !admin && !meta;
+  el("code").value = el("people").value = el("result").textContent = "";
+  batch = fresh(); preview();
+  if (meta && admin) {
+    const data = await api("event_detail",{id}); tickets = data.tickets;
+    el("issue").hidden = el("report").hidden = false; report();
+  }
+}
+async function load(preferred) {
+  const data = await api("event_list"); events = data.events; admin = data.admin;
+  el("events").replaceChildren(new Option(admin ? "Nueva ceremonia" : "Selecciona una ceremonia",""));
+  for (const e of events) el("events").add(new Option(e.type+" · "+e.day+" · "+e.place,e.id));
+  el("login").hidden = true; el("desk").hidden = false; el("create").hidden = !admin;
+  el("register").textContent = data.role !== "orden" ? "Registrar ingreso" : "Validar invitación";
+  await openEvent(preferred || events.at(-1)?.id || "");
+}
+el("login").onsubmit = e => { e.preventDefault(); pin = el("pin").value; run(()=>load()); };
+el("create").onclick = ()=>run(()=>openEvent(""));
+el("events").onchange = ()=>run(()=>openEvent(el("events").value));
+el("editor").oninput = preview;
+el("editor").onsubmit = e => { e.preventDefault(); run(async()=>{
+  await api("event_save",{id:selected,create:!events.some(e=>e.id===selected),...Object.fromEntries(["type","day","time","place"].map(k=>[k,el(k).value]))});
+  await load(selected); return "Ceremonia guardada.";
+}); };
+el("issue").oninput = ()=>{ batch = fresh(); };
+el("issue").onsubmit = e => { e.preventDefault(); run(async()=>{
+  const people = el("people").value.trim().split(/\r?\n/).filter(s=>s.trim()).map((s,i)=>{
+    const a = s.split(";"); if(a.length !== 2) throw Error("Revisa la línea "+(i+1)+". Usa código; nombre.");
+    return {code:a[0].trim(),name:a[1].trim()};
+  });
+  await api("event_issue",{id:selected,batch,people,count:+el("count").value});
+  await openEvent(selected); return "Invitaciones guardadas y listas para imprimir.";
+}); };
+async function check(code) {
+  el("result").textContent = "";
+  const r = await api("event_check",{id:selected,code});
+  el("result").textContent = r.message+" "+r.student;
+  el("code").value = "";
+  if (admin) { tickets = (await api("event_detail",{id:selected})).tickets; report(); }
+}
+el("check").onsubmit = e => { e.preventDefault(); stopCamera(); run(()=>check(el("code").value)); };
+el("refresh").onclick = ()=>run(async()=>{ tickets = (await api("event_detail",{id:selected})).tickets; report(); return "Asistencia actualizada."; });
+el("camera").onclick = ()=>run(async()=>{
+  if (stream) { stopCamera(); return; }
+  if (!window.jsQR || !navigator.mediaDevices) throw Error("Cámara no disponible. Ingresa el código impreso.");
+  const video = el("video"), canvas = document.createElement("canvas"), ctx = canvas.getContext("2d",{willReadFrequently:true});
+  stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+  const current = stream;
+  video.srcObject = stream; video.hidden = false;
+  try { await video.play(); } catch(e) { stopCamera(); throw e; }
+  el("camera").textContent = "Detener cámara";
+  function frame() {
+    if (stream !== current) return;
+    if (video.readyState >= 2 && !busy) {
+      canvas.width = Math.min(video.videoWidth,640); canvas.height = Math.round(canvas.width*video.videoHeight/video.videoWidth);
+      ctx.drawImage(video,0,0,canvas.width,canvas.height);
+      const pixels = ctx.getImageData(0,0,canvas.width,canvas.height), qr = jsQR(pixels.data,pixels.width,pixels.height);
+      if (qr) { stopCamera(); run(()=>check(qr.data)); return; }
+    }
+    setTimeout(frame,140);
+  }
+  frame();
+});
+window.addEventListener("pagehide",stopCamera);
+el("print").onclick = ()=>run(async()=>{
+  if (!window.qrcode) throw Error("No se pudo cargar el generador QR. Revisa la conexión.");
+  const meta = events.find(e=>e.id===selected);
+  const pages = document.createDocumentFragment();
+  for (const t of tickets) {
+    const article = document.createElement("article"); article.className="ticket";
+    const logo = el("preview").querySelector("img").cloneNode();
+    article.append(logo);
+    function line(tag,value){ const node = document.createElement(tag); node.textContent=value; article.append(node); }
+    line("small","Colegio Marina de Chile"); line("h2",meta.type);
+    line("p",meta.day.split("-").reverse().join("/")+" · "+meta.time); line("strong",meta.place);
+    line("p",t.name+" · Invitación "+t.number);
+    const qr = qrcode(0,"M"); qr.addData(t.code); qr.make();
+    const box = document.createElement("div"); box.innerHTML=qr.createSvgTag(4,16); article.append(box); line("small",t.code);
+    pages.append(article);
+  }
+  el("paper").replaceChildren(pages); window.print();
+});
+if (pin) run(()=>load());
