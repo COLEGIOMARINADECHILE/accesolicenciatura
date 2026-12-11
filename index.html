@@ -684,7 +684,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <div id="ov" role="alert"></div>
 <button id="ovX" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 
-<script src="config.js"></script><script src="modelo.js"></script>
+<script src="config.js?v=20261211d"></script><script src="modelo.js?v=20261211d"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -923,7 +923,7 @@ async function login(pin, silent) {
     if (eventId && !legacy) {
       if (r.evento?.id !== eventId) throw Error("Actualiza Apps Script a la versión con panel por evento.");
       panelMeta=r.evento; panelImage=r.modelo;
-      Object.assign(EV,{nombre:panelMeta.type,largo:panelMeta.type,fecha:panelMeta.day.split("-").reverse().join("/")+" · "+panelMeta.time,lugar:panelMeta.place});
+      Object.assign(EV,{nombre:panelMeta.type,largo:panelMeta.type,fecha:(window.fechaLarga ? fechaLarga(panelMeta.day) : panelMeta.day.split("-").reverse().join("/"))+" · "+panelMeta.time,lugar:panelMeta.place});
       $("#app header h1").textContent=panelMeta.type;
       $("#familyTools").hidden=!isAdmin();
     }
@@ -948,7 +948,16 @@ function enterApp() {
   $("#btnManual").textContent = esOrden() ? "Consultar" : "Registrar";
   $("#camMsg").textContent = esOrden() ? "Modo consulta: el QR muestra de quién es y su butaca, pero NO registra el ingreso." : "Apunta la cámara al QR de la invitación.";
   $("#cfgUrl").value = state.url; $("#cfgSound").checked = state.sound; $("#cfgVoice").checked = state.voice; $("#cfgVol").value = state.vol;
-  saveQueue(); goTab("scan"); refresh(true); startSync();
+  const general = !!panelMeta && panelMeta.qr === false;
+  for (const b of $$('nav button[data-tab="scan"], nav button[data-tab="asist"]')) b.hidden = general;
+  if (general) {
+    const n = panelMeta.max || 2, txt = "Ceremonia con invitación general (sin QR): cada invitación vale para hasta " + n + " persona" + (n > 1 ? "s" : "") + ". No se escanea ni se registra el ingreso.";
+    $("#familyQty").value = 1;
+    #btnIAdd.textContent = 'Crear invitación general';
+    $("#familyTools").querySelector("p").textContent = txt + " Carga la lista de estudiantes y genera una invitación por familia.";
+    $("#familyTools").querySelector("label").firstChild.textContent = "Invitaciones por estudiante";
+  }
+  saveQueue(); goTab(general ? (isAdmin() ? "inv" : "panel") : "scan"); refresh(true); startSync();
 }
 $("#loginForm").addEventListener("submit", e => { e.preventDefault(); try { audio(); } catch {} login($("#pin").value); });
 if(eventId) $("#btnDemo").hidden=true;
@@ -1276,7 +1285,11 @@ function renderFotosPanel(L) {
 function renderPanel() {
   try { renderFotosPanel(liveStats()); } catch {}
   if (!state.invReady) return; const L = liveStats(), X = L.ing + L.gradTot, Y = L.tot + L.gradTot, p = pct(X, Y);
-  if(panelMeta){
+  if(panelMeta && panelMeta.qr===false){
+    const n=panelMeta.max||2;
+    $("#familyAverage").hidden=false;
+    $("#familyAverage").textContent="Invitación general · válida para hasta "+n+" persona"+(n>1?"s":"")+" por invitación. Sin código QR ni control de ingreso.";
+  } else if(panelMeta){
     const families=new Set();let entered=0;
     for(const r of state.inv.values()){
       if(r.t==="ESPECIAL" || r.t==="EXTRA") continue;
@@ -2278,7 +2291,7 @@ function htmlInvitacion(o) {
     `<div style="padding:14px 30px 6px;color:#1b1450;font-size:15px;line-height:1.6"><p style="margin:0 0 10px">${esc(o.saludo || "Estimado/a")} <b>${esc(o.nombre || "invitado/a")}</b>${o.cargo ? " (" + esc(o.cargo) + ")" : ""},</p>` +
     `<p style="margin:0 0 10px">El Colegio Marina de Chile tiene el agrado de invitarle a la <b>${esc(EV.largo)}</b>, que se realizará <b>${esc(EV.fecha)}</b> en <b>${esc(EV.lugar)}</b>.</p>` +
     (o.mensaje ? `<p style="margin:0 0 10px;background:#ece7ff;border-left:4px solid #6247d9;padding:10px 14px;border-radius:6px">${esc(o.mensaje)}</p>` : "") +
-    `<p style="margin:0 0 6px">${n > 1 ? `Le enviamos <b>${n} invitaciones</b>: cada una tiene su propio código QR, es de <b>uso único</b> y sirve para una persona. Preséntelas desde el teléfono o impresas.` : `Para ingresar, presente el código QR de la invitación, desde su teléfono o impresa. Es de <b>uso único</b> y personal.`}</p>` +
+    `<p style="margin:0 0 6px">${panelMeta && panelMeta.qr === false ? `Esta es una <b>invitación general</b>, válida para <b>hasta ${panelMeta.max || 2} persona${(panelMeta.max || 2) > 1 ? "s" : ""}</b>. No necesita código QR; basta con presentarla (desde el teléfono o impresa) al llegar.` : n > 1 ? `Le enviamos <b>${n} invitaciones</b>: cada una tiene su propio código QR, es de <b>uso único</b> y sirve para una persona. Preséntelas desde el teléfono o impresas.` : `Para ingresar, presente el código QR de la invitación, desde su teléfono o impresa. Es de <b>uso único</b> y personal.`}</p>` +
     (but ? `<p style="margin:12px 0 6px;background:#fff7e0;border:2px solid #ff9f43;border-radius:12px;padding:12px 16px;text-align:center">Su butaca reservada:<br><b style="font-size:19px">${esc(but)}</b></p>` : "") + `</div>` +
     o.imgs.map(src => `<div style="text-align:center;padding:8px 30px 18px"><img src="${src}" alt="Invitación" style="width:310px;max-width:100%;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.25)"></div>`).join("") + `</div></div>`;
 }

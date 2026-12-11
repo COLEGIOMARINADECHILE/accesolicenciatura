@@ -18,3 +18,4 @@
 .evNew{display:grid;place-items:center;aspect-ratio:4/3;border-radius:18px;border:3px dashed #b59660;background:#fffaf0;color:#132d4b;font:700 20px Georgia,serif;text-align:center;padding:20px;width:100%}.evNew b{display:block;font-size:54px;line-height:1;color:#b59660}
 #backGallery{margin-bottom:18px}
 @media(max-width:560px){.gallery{grid-template-columns:1fr}.evCard h2{font-size:23px}}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;margin:10px 0}.chk input{width:auto}.evCard .note{display:inline-block;margin:6px 0 0;padding:3px 10px;border-radius:99px;background:rgba(224,178,76,.95);color:#132d4b;font-size:.78rem;font-weight:700}

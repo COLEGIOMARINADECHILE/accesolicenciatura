@@ -1,3 +1,9 @@
+// Fecha larga: «Viernes 18 de diciembre de 2026» (día con mayúscula y siempre con el año).
+window.fechaLarga = function(day) {
+  if (!day) return "Fecha por definir";
+  const s = new Date(day + "T12:00:00").toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(",", "");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
 // El mismo lienzo sirve para la vista previa, la invitación digital y el PDF.
 window.ceremonyCard = async function(meta, background, ticket, qrText) {
   const c=document.createElement("canvas"); c.width=880; c.height=1200;
@@ -8,6 +14,17 @@ window.ceremonyCard = async function(meta, background, ticket, qrText) {
   }
   function line(x,y,w,color){g.fillStyle=color;g.fillRect(x,y,w,2);}
   async function image(src){const im=new Image(); im.src=src; await im.decode(); return im;}
+  // Invitación general: sin QR, con el máximo de personas que pueden asistir.
+  const general=meta.qr===false, maxP=Math.max(1,parseInt(meta.max,10)||2);
+  const tagline=ticket?.codigo ? (general ? "Presente esta invitación al ingresar" : "Entrada "+ticket.codigo+" · Uso único") : "Vista previa";
+  function badge(cx,y,w){
+    const bw=Math.max(w,200), bh=84;
+    g.save();g.fillStyle="rgba(252,248,237,.9)";g.strokeStyle="rgba(181,150,96,.9)";g.lineWidth=2;
+    g.beginPath();g.roundRect(cx-bw/2,y-2,bw,bh,14);g.fill();g.stroke();g.restore();
+    g.textAlign="center";g.fillStyle=ink;
+    g.font="bold 28px Georgia";g.fillText("Hasta "+maxP+(maxP>1 ? " personas" : " persona"),cx,y+36,bw-20);
+    g.font="16px Arial";g.fillText("Invitación general · sin QR",cx,y+64,bw-20);
+  }
   g.fillStyle="#fcf8ed";g.fillRect(0,0,880,1200);
   const compass = background==="coleccion:brujula";
   const fullCard = compass || !background || background==="coleccion:hortensias" || background==="coleccion:costa";
@@ -41,16 +58,18 @@ window.ceremonyCard = async function(meta, background, ticket, qrText) {
       }
       lines.push(row);lines.forEach((t,i)=>centered(t,505+(i-(lines.length-1)/2)*58,"48px Georgia",ink,610));
     }
-    const day=meta.day ? new Date(meta.day+"T12:00:00").toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"}) : "Fecha por definir";
+    const day=fechaLarga(meta.day);
     line(x-125,739,250,gold);
     centered(day,800,"32px Georgia",ink,595);
     centered(meta.time ? meta.time+" horas" : "Hora por definir",846,"24px Georgia",ink,540);
     centered(meta.place || "Lugar por definir",896,"23px Georgia",ink,590);
     const recipient=ticket?.invitado || ticket?.estudiante || ticket?.nombre || "Familia del estudiante";
     centered(recipient,988,"italic 30px Georgia",ink,480);
-    centered(ticket?.codigo ? "Entrada "+ticket.codigo+" · Uso único" : "Vista previa",1023,"19px Arial",ink,425);
+    centered(tagline,1023,"19px Arial",ink,425);
     }
-    if(qrText){
+    if(general){
+      badge(qrX,qrY+4,compass ? 200 : 260);
+    }else if(qrText){
       const qr=qrcode(0,"M");qr.addData(qrText);qr.make();
       const n=qr.getModuleCount(),m=Math.max(1,Math.floor(148/(n+8))),w=(n+8)*m,left=Math.round(qrX-w/2);
       g.fillStyle="#fff";g.fillRect(left,qrY,w,w);g.fillStyle="#000";
@@ -92,15 +111,17 @@ window.ceremonyCard = async function(meta, background, ticket, qrText) {
     const h=344,w=h*scene.width/scene.height;
     g.save();g.globalCompositeOperation="multiply";g.drawImage(scene,(880-w)/2,475,w,h);g.restore();
   }
-  const date=meta.day ? new Date(meta.day+"T12:00:00").toLocaleDateString("es-CL",{day:"numeric",month:"long",year:"numeric"}) : "Fecha por definir";
+  const date=fechaLarga(meta.day);
   if(background) label(meta.type,876,29,ink);
   label(date+" · "+(meta.time || "Hora por definir"),background?925:845,34,ink);
   label(meta.place || "Lugar por definir",background?972:910,27,ink,"Arial");
   line(55,1010,770,gold);
   const recipient=ticket?.invitado || ticket?.estudiante || ticket?.nombre || "Familia del estudiante";
   g.textAlign="left";g.fillStyle=ink;g.font="34px Georgia";g.fillText(recipient,64,1085,580);
-  g.font="22px Arial";g.fillText(ticket?.codigo ? "Entrada "+ticket.codigo+" · Uso único" : "Vista previa de la invitación",64,1140,570);
-  if(qrText){
+  g.font="22px Arial";g.fillText(ticket?.codigo ? tagline : "Vista previa de la invitación",64,1140,570);
+  if(general){
+    badge(772,1034,200);
+  }else if(qrText){
     const qr=qrcode(0,"M");qr.addData(qrText);qr.make();const n=qr.getModuleCount(),m=Math.floor(150/(n+8)),w=m*(n+8);
     g.fillStyle="#fff";g.fillRect(718,1028,w,w);g.fillStyle="#000";
     for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))g.fillRect(718+(4+k)*m,1028+(4+r)*m,m,m);
@@ -151,11 +172,11 @@ function drawCompassInvitation(g,meta,ticket,logo){
     lines.forEach((t,i)=>text(t,368+i*(size+6),size+"px Georgia",navy));
   }
   g.fillStyle=gold;g.fillRect(92,620,76,4);
-  const day=meta.day ? new Date(meta.day+"T12:00:00").toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"}) : "Fecha por definir";
+  const day=fechaLarga(meta.day);
   text(day.charAt(0).toUpperCase()+day.slice(1),706,"38px Georgia",navy);
   text(meta.time ? meta.time+" horas" : "Hora por definir",759,"28px Arial",navy);
   text(meta.place || "Lugar por definir",809,"28px Arial",navy);
   g.fillStyle="#c7ba9a";g.fillRect(92,897,692,1.5);
   text(ticket?.invitado || ticket?.estudiante || ticket?.nombre || "Familia del estudiante",987,"34px Georgia",navy,482);
-  text(ticket?.codigo ? "Entrada "+ticket.codigo+" · Uso único" : "Vista previa",1033,"22px Arial",navy,482);
+  text(ticket?.codigo ? (meta.qr===false ? "Presente esta invitación al ingresar" : "Entrada "+ticket.codigo+" · Uso único") : "Vista previa",1033,"22px Arial",navy,482);
 }
