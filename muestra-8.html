@@ -1,0 +1,11 @@
+<!doctype html><html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Modelos de invitación · Octavo básico</title><style>
+*{box-sizing:border-box}body{margin:0;background:#efede8;color:#18374c;font:16px system-ui}main{max-width:1120px;margin:auto;padding:24px}h1,h2{font-family:Georgia,serif;font-weight:normal}h2{margin:0 0 12px}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}canvas{display:block;width:100%;height:auto}.solo main{padding:0}.solo header,.solo h2{display:none}.solo section{display:block}.solo canvas{width:min(100%,550px);margin:auto}@media(max-width:650px){section{grid-template-columns:1fr}}</style><script src="modelo.js"></script></head><body><main><header><h1>Invitaciones de octavo básico</h1><p>Fecha, lugar y código de ejemplo.</p></header><section></section></main><script>
+const selected=new URLSearchParams(location.search).get("modelo");
+if(selected) document.body.className="solo";
+(async()=>{for(const [key,name] of [["costa","Horizonte del Pacífico"],["hortensias","Hortensias azules"],["brujula","Rosa de los vientos"]]){
+if(selected && key!==selected)continue;
+const article=document.createElement("article"),heading=document.createElement("h2");heading.textContent=name;article.append(heading);
+article.append(await ceremonyCard({type:"Ceremonia de transición de 8° básico",day:"2026-12-18",time:"10:30",place:"Colegio Marina de Chile"},"coleccion:"+key,{nombre:"Familia del estudiante",codigo:"MUESTRA"},""));
+document.querySelector("section").append(article);
+}})();
+</script></body></html>
