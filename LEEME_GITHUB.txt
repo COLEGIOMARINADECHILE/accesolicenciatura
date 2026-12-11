@@ -1,0 +1,9 @@
+﻿GITHUB · qué subir
+1. En tu repositorio (el de la página), sube TODO el contenido de esta carpeta, reemplazando lo existente:
+   index.html, README.md, .gitignore y la carpeta docs\ COMPLETA (con fotos\ e icons\).
+   (No es necesario subir este LEEME.)
+2. Settings > Pages > Deploy from a branch > carpeta /docs.
+3. Espera unos minutos y abre la página con Ctrl+F5.
+4. docs\config.js ya trae la URL del Apps Script. Si cambias de Apps Script, edítala ahí
+   o pégala desde la pantalla de acceso > "Configurar conexión".
+Resultado: ingresas con tu PIN > ves las ceremonias disponibles > eliges una > "Abrir panel completo".
