@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recuperar acceso · Colegio Marina de Chile</title><link rel="stylesheet" href="eventos.css"><script src="config.js"></script></head>
+<body><header><img src="logo.png" alt=""><span>Colegio Marina de Chile</span></header>
+<main style="max-width:660px"><h1>Recuperar mi PIN</h1><p>Te enviaremos un código al correo de la cuenta propietaria de la hoja de ceremonias.</p>
+<div id="request"><button id="send">Enviar código a mi correo</button> <button class="secondary" id="already">Ya tengo un código</button></div>
+<form id="reset" hidden><label>Código del correo<input name="code" required maxlength="10" autocomplete="one-time-code" autocapitalize="characters"></label>
+<label>Nueva PIN de administrador<input name="newPin" type="password" required pattern="[a-zA-Z0-9]{6,30}" maxlength="30" autocomplete="new-password" aria-describedby="hint"></label><p id="hint">Usa de 6 a 30 letras o números.</p><button>Guardar mi nueva PIN</button></form>
+<p id="status" role="status"></p><a id="back" href="index.html">Volver al acceso</a></main>
+<script>
+const form = document.querySelector("#reset"), request = document.querySelector("#request"), statusLine = document.querySelector("#status");
+if (new URLSearchParams(location.search).get("volver")==="eventos") document.querySelector("#back").href="eventos.html";
+function showForm(){request.hidden=true; form.hidden=false; form.elements.code.focus();}
+async function submit(action, fields={}) {
+  form.inert=request.inert=true; statusLine.textContent="Procesando…";
+  try {
+    const url=localStorage.getItem("ceremonias.url") || window.CONFIG.APPS_SCRIPT_URL;
+    if (!url) throw Error("Falta conectar esta página con Apps Script en la configuración del sitio.");
+    const response=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,...fields})});
+    const data=await response.json();
+    if(!data.ok) throw Error(data.auth===false ? "La aplicación necesita la versión de Apps Script con recuperación de PIN." : data.error || "Intenta nuevamente.");
+    if(action==="pin_request"){
+      showForm(); statusLine.textContent="Revisa tu correo, incluida la carpeta de spam. El código dura 15 minutos. Si ya pediste uno, usa el que recibiste.";
+    } else {
+      form.reset(); form.hidden=true; localStorage.removeItem("ceremonias.pin"); localStorage.removeItem("ceremonias.demo");
+      statusLine.textContent="Tu PIN está lista. Vuelve al acceso e ingresa con tu nueva PIN.";
+    }
+  } catch(error){statusLine.textContent=error.message;}
+  finally {form.inert=request.inert=false;}
+}
+document.querySelector("#send").onclick=()=>submit("pin_request");
+document.querySelector("#already").onclick=showForm;
+form.onsubmit=e=>{e.preventDefault();submit("pin_reset",Object.fromEntries(new FormData(form)));};
+</script></body></html>
