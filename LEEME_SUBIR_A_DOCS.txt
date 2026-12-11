@@ -1,0 +1,7 @@
+﻿SUBIR ESTOS ARCHIVOS DENTRO DE LA CARPETA docs DEL REPOSITORIO (no a la raíz)
+1. En GitHub abre el repositorio accesolicenciatura y entra a la carpeta  docs  (la dirección debe terminar en  /tree/main/docs).
+2. Add file > Upload files.
+3. Arrastra TODOS los archivos de esta carpeta (menos este LEEME) y pulsa Commit changes.
+4. Cuando termine, abre  .../accesolicenciatura/docs/modelo.js  : si se ve código (y no "404"), quedó bien.
+5. Espera 2-3 minutos y abre la página con Ctrl+F5.
+Las carpetas docs/fotos y docs/icons ya existen en el repositorio; no hace falta volver a subirlas.
