@@ -953,7 +953,7 @@ function enterApp() {
   if (general) {
     const n = panelMeta.max || 2, txt = "Ceremonia con invitación general (sin QR): cada invitación vale para hasta " + n + " persona" + (n > 1 ? "s" : "") + ". No se escanea ni se registra el ingreso.";
     $("#familyQty").value = 1;
-    #btnIAdd.textContent = 'Crear invitación general';
+    $("#btnIAdd").textContent = "Crear invitación general";
     $("#familyTools").querySelector("p").textContent = txt + " Carga la lista de estudiantes y genera una invitación por familia.";
     $("#familyTools").querySelector("label").firstChild.textContent = "Invitaciones por estudiante";
   }
