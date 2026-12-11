@@ -72,24 +72,50 @@ async function openEvent(id) {
     model=data.model || ""; el("cardStyle").value=model || "coleccion:costa"; preview(); el("report").hidden=!tickets.length; report();
   }
 }
+const coverOf = e => /licenciatura/i.test(e.type) ? "portada-licenciatura.jpg" : /transici|8[º°]|octavo/i.test(e.type) ? "portada-transicion.jpg" : "portada-general.jpg";
+function showManage(on) {   // «manage» (editar / crear ceremonias) solo existe para el administrador
+  on = on && admin; el("manage").hidden = !on; el("gallery").hidden = on; el("hero").hidden = on;
+  if (!on) stopCamera();
+}
+function buildGallery() {
+  const box = el("gallery"), today = new Date().toISOString().slice(0, 10); box.replaceChildren();
+  const sorted = [...events].sort((a, b) => { const fa = a.day >= today, fb = b.day >= today; return fa !== fb ? (fa ? -1 : 1) : (fa ? a.day.localeCompare(b.day) : b.day.localeCompare(a.day)); });
+  function card(href, image, title, info, place, chip, chipClass, past, editId) {
+    const wrap = document.createElement("div"); wrap.className = "evWrap";
+    const a = document.createElement("a"); a.className = "evCard" + (past ? " pasada" : ""); a.href = href;
+    const img = document.createElement("img"); img.src = image; img.alt = ""; img.loading = "lazy";
+    const shade = document.createElement("div"); shade.className = "shade";
+    const txt = document.createElement("div"); txt.className = "txt";
+    if (chip) { const s = document.createElement("span"); s.className = "chip " + (chipClass || ""); s.textContent = chip; txt.append(s); }
+    const h = document.createElement("h2"); h.textContent = title; const p = document.createElement("p"); p.textContent = [info, place].filter(Boolean).join(" · ");
+    const go = document.createElement("span"); go.className = "go"; go.textContent = "Entrar →";
+    txt.append(h, p, go); a.append(img, shade, txt); wrap.append(a);
+    if (admin && editId !== undefined) { const b = document.createElement("button"); b.type = "button"; b.className = "evEdit"; b.textContent = "⚙ Editar"; b.onclick = () => run(async () => { await openEvent(editId); showManage(true); }); wrap.append(b); }
+    box.append(wrap);
+  }
+  for (const e of sorted) {
+    const past = e.day < today, when = e.day ? new Date(e.day + "T12:00:00").toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Fecha por definir";
+    card("index.html?evento=" + encodeURIComponent(e.id), coverOf(e), e.type, when.charAt(0).toUpperCase() + when.slice(1) + (e.time ? " · " + e.time + " h" : ""), e.place,
+      e.day === today ? "Hoy" : past ? "Realizada" : "Próxima", e.day === today ? "hoy" : past ? "" : "prox", past, e.id);
+  }
+  card("index.html?evento=original", "portada-licenciatura.jpg", "Licenciatura 2026", "Ceremonia original", "Control de ingreso de la licenciatura", "Original", "", false, undefined);
+  if (admin) {
+    const nw = document.createElement("button"); nw.type = "button"; nw.className = "evNew"; nw.innerHTML = "<span><b>+</b>Nueva ceremonia</span>";
+    nw.onclick = () => run(async () => { await openEvent(""); showManage(true); });
+    const wrap = document.createElement("div"); wrap.className = "evWrap"; wrap.append(nw); box.append(wrap);
+  }
+}
 async function load(preferred) {
   const data = await api("event_list"); events = data.events; admin = data.admin;
   el("events").replaceChildren(new Option(admin ? "Nueva ceremonia" : "Selecciona una ceremonia",""));
   for (const e of events) el("events").add(new Option(e.type+" · "+e.day+" · "+e.place,e.id));
-  el("login").hidden = true; el("desk").hidden = false; el("create").hidden = !admin;
+  el("login").hidden = true; el("desk").hidden = false; el("create").hidden = !admin; el("models").hidden = !admin;
   el("register").textContent = data.role !== "orden" ? "Registrar ingreso" : "Validar invitación";
   localStorage.setItem("ceremonias.pin",pin);
-  el("choices").replaceChildren();
-  for(const event of events){
-    const card=document.createElement("button"); card.className="eventChoice";
-    const title=document.createElement("strong"),info=document.createElement("span");
-    title.textContent=event.type;info.textContent=event.day.split("-").reverse().join("/")+" · "+event.time+" · "+event.place;
-    card.append(title,info);card.onclick=()=>run(()=>openEvent(event.id));el("choices").append(card);
-  }
-  await openEvent(preferred || "");
-  if(!preferred){el("editor").hidden=true;el("artPreview").hidden=true;}
+  buildGallery();
+  if (preferred && admin) { await openEvent(preferred); showManage(true); } else showManage(false);
 }
-el("login").onsubmit = e => { e.preventDefault(); pin = el("pin").value; run(()=>load()); };
+el("backGallery").onclick = () => run(async () => { showManage(false); await load(); });el("login").onsubmit = e => { e.preventDefault(); pin = el("pin").value; run(()=>load()); };
 el("create").onclick = ()=>run(()=>openEvent(""));
 el("events").onchange = ()=>run(()=>openEvent(el("events").value));
 el("editor").oninput = preview;
@@ -155,7 +181,7 @@ el("print").onclick = ()=>run(async()=>{
   }
   el("paper").replaceChildren(pages); window.print();
 });
-if (pin) run(()=>load(new URLSearchParams(location.search).get("seleccion")));
+if (pin) run(()=>load());
 
 el("modelFile").onchange=()=>run(async()=>{
   const file=el("modelFile").files[0]; if(!file) return;

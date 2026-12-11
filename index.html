@@ -642,7 +642,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
         <button id="btnFAdd" style="width:100%;margin-top:14px">Crear y enviar PIN por correo</button>
         <p class="muted" id="fMsg" style="margin:8px 0 0"></p>
       </div>
-      <div class="card"><h2>Funcionarios con acceso</h2><div id="fList"><p class="muted">Cargando…</p></div></div>
+      <div class="card"><h2>Funcionarios con acceso</h2><p class="muted" style="margin:0 0 10px">Este listado es <b>el mismo para todas las ceremonias</b>. Si eliminas o desactivas a alguien, pierde el acceso a todas.</p><div id="fList"><p class="muted">Cargando…</p></div></div>
       <p class="muted" style="padding:0 6px">Perfiles: <b>Control de acceso</b> (puertas) escanea, registra y contabiliza ingresos y no deja pasar a quien ya ingresó; puede marcar ausentes a los estudiantes. <b>Orden y ubicación</b> escanea solo para consultar de quién es la invitación y su butaca, sin registrar. <b>Administrador</b> además revierte ingresos, crea invitaciones y gestiona el equipo.</p>
     </div>
   </section>
@@ -2603,7 +2603,7 @@ $("#fList").addEventListener("click", async e => {
     if (a === "edit") { abrirEdicionFun(btn.closest(".fun")); return; }
     if (a === "edit-no") { loadFun(); return; }
     if (a === "edit-ok") { const bx = btn.closest(".editfun"), v = k => bx.querySelector(`[data-e="${k}"]`).value.trim(); await api("func_edit", { correo, nuevoCorreo: correoCompleto(v("correo")), nombre: v("nombre"), rol: v("rol"), funcion: v("funcion") }); loadFun(); return; }
-    if (a === "del") { if (!confirm("¿Eliminar a " + correo + "? Perderá el acceso.")) return; await api("func_del", { correo }); }
+    if (a === "del") { if (!confirm("¿Eliminar a " + correo + "?\nEl listado de funcionarios es común: perderá el acceso a TODAS las ceremonias. No se puede deshacer.")) return; await api("func_del", { correo }); }
     else if (a === "toggle") await api("func_toggle", { correo });
     else if (a === "reset") { if (!confirm("Se generará una PIN nueva y se enviará por correo. La anterior dejará de funcionar. ¿Continuar?")) return; const r = await api("func_reset", { correo, enviar: "1" }); alert(r.enviado ? "Nueva PIN enviada por correo." : "PIN nueva: " + r.pin + " (el correo falló: " + (r.errorCorreo || "") + ")"); }
     else if (a === "send") { const r = await api("func_send", { correo }); alert(r.enviado ? "PIN reenviada por correo." : "No se pudo enviar: " + (r.errorCorreo || "")); }
