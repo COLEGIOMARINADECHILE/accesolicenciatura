@@ -1,7 +1,7 @@
 {
-  "name": "Transición 2026",
-  "short_name": "Transición 2026",
-  "description": "Control de acceso con QR",
+  "name": "Ceremonias",
+  "short_name": "Ceremonias",
+  "description": "Ceremonias · Colegio Marina de Chile",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

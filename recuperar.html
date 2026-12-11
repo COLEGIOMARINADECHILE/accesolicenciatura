@@ -5,7 +5,7 @@
 <main style="max-width:660px"><h1>Recuperar mi PIN</h1><p>Te enviaremos un código al correo de la cuenta propietaria de la hoja de ceremonias.</p>
 <details data-conexion style="margin:12px 0;text-align:left"><summary>Configurar conexión</summary></details><div id="request"><button id="send">Enviar código a mi correo</button> <button class="secondary" id="already">Ya tengo un código</button></div>
 <form id="reset" hidden><label>Código del correo<input name="code" required maxlength="10" autocomplete="one-time-code" autocapitalize="characters"></label>
-<label>Nueva PIN de administrador<input name="newPin" type="password" required pattern="[a-zA-Z0-9]{6,30}" maxlength="30" autocomplete="new-password" aria-describedby="hint"></label><p id="hint">Usa de 6 a 30 letras o números.</p><button>Guardar mi nueva PIN</button></form>
+<label>Nueva PIN de administrador<input name="newPin" type="password" required pattern="[a-zA-Z0-9]{6,30}" maxlength="30" autocomplete="new-password" aria-describedby="hint"></label><p id="hint">Usa de 6 a 30 letras o números.</p><button>Guardar mi nueva PIN</button> <button type="button" class="secondary" id="resend">Pedir un código nuevo</button></form>
 <p id="status" role="status"></p><a id="back" href="index.html">Volver al acceso</a></main>
 <script>
 const form = document.querySelector("#reset"), request = document.querySelector("#request"), statusLine = document.querySelector("#status");
@@ -20,7 +20,7 @@ async function submit(action, fields={}) {
     const data=await response.json();
     if(!data.ok) throw Error(data.auth===false ? "La aplicación necesita la versión de Apps Script con recuperación de PIN." : data.error || "Intenta nuevamente.");
     if(action==="pin_request"){
-      showForm(); statusLine.textContent="Revisa tu correo, incluida la carpeta de spam. El código dura 15 minutos. Si ya pediste uno, usa el que recibiste.";
+      showForm(); statusLine.textContent="Código enviado. Revisa tu correo (incluida la carpeta de spam) y usa SOLO el más reciente. Dura 15 minutos. Si no llega o no lo reconoce, pulsa «Pedir un código nuevo».";
     } else {
       form.reset(); form.hidden=true; localStorage.removeItem("ceremonias.pin"); localStorage.removeItem("ceremonias.demo");
       statusLine.textContent="Tu PIN está lista. Vuelve al acceso e ingresa con tu nueva PIN.";
@@ -30,5 +30,6 @@ async function submit(action, fields={}) {
 }
 document.querySelector("#send").onclick=()=>submit("pin_request");
 document.querySelector("#already").onclick=showForm;
+document.querySelector("#resend").onclick=()=>submit("pin_request");
 form.onsubmit=e=>{e.preventDefault();submit("pin_reset",Object.fromEntries(new FormData(form)));};
 </script><script src="conexion.js"></script></body></html>
