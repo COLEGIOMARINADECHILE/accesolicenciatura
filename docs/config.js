@@ -4,7 +4,7 @@
 // 2) Completa la fecha y el lugar: aparecen en las invitaciones, los correos y la vista previa.
 // 3) Pon las fotos de los cursos en la carpeta "fotos": 8A.jpg y 8B.jpg (o cambia las rutas aquí).
 window.CONFIG = {
-  APPS_SCRIPT_URL: "",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbySuOMw0pqHpd1QiV_XB560a_eQArp34JtW-DtihJ3bhPKzxO43vzaFasGjoyUwNm1_/exec",
   EV: {
     nombre: "Transición 2026",
     largo: "Ceremonia de Transición de 8° Básico a 1° Medio",

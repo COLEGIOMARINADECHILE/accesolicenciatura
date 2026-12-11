@@ -6,7 +6,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script><script defer src="eventos.js"></script></head>
 <body><header><img src="logo.png" alt=""><span>Colegio Marina de Chile<br><small>Concepción</small></span><a href="index.html">Volver al panel</a></header>
 <main><h1>Ceremonias e invitaciones</h1><p id="status" role="status" aria-live="polite"></p>
-<form id="login"><label>PIN personal<input id="pin" type="password" required></label><button>Ingresar</button> <a href="recuperar.html?volver=eventos">Olvidé mi PIN de administrador</a></form>
+<form id="login"><details data-conexion style="margin:12px 0;text-align:left"><summary>Configurar conexión</summary></details><label>PIN personal<input id="pin" type="password" required></label><button>Ingresar</button> <a href="recuperar.html?volver=eventos">Olvidé mi PIN de administrador</a></form>
 <div id="desk" hidden><nav><label>Ceremonias guardadas<select id="events"></select></label><button id="create" hidden>Nuevo evento</button></nav>
 <div class="layout"><div><form id="editor" hidden><h2>Datos de la ceremonia</h2>
 <label>Tipo de ceremonia<input id="type" maxlength="100" required value="Ceremonia de transición de 8° básico"></label>
@@ -18,4 +18,4 @@
 <form id="check" hidden><h2>Control de ingreso</h2><label>Código de invitación<input id="code" required autocomplete="off" placeholder="EV-…"></label><button id="register">Registrar ingreso</button> <button type="button" class="secondary" id="camera">Leer QR</button><video id="video" playsinline muted hidden></video><p id="result" role="status"></p></form></div>
 <div><article id="preview" class="ticket"><img src="logo.png" alt=""><small>Colegio Marina de Chile</small><h2 id="pType"></h2><div class="rule"></div><p id="pDate"></p><strong id="pPlace"></strong></article>
 <section id="report" hidden><h2>Asistencia del evento</h2><p id="metric"></p><small>Invitados que ingresaron divididos por estudiantes con invitaciones emitidas, incluidos quienes registran cero ingresos.</small><div class="actions"><button id="refresh" class="secondary">Actualizar</button><button id="print">Imprimir invitaciones / PDF</button></div>
-<table><thead><tr><th>Estudiante</th><th>Emitidas</th><th>Ingresos</th></tr></thead><tbody id="rows"></tbody></table></section></div></div></div></main><div id="paper"></div></body></html>
+<table><thead><tr><th>Estudiante</th><th>Emitidas</th><th>Ingresos</th></tr></thead><tbody id="rows"></tbody></table></section></div></div></div></main><div id="paper"></div><script src="conexion.js"></script></body></html>

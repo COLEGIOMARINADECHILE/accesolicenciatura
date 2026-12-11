@@ -6,7 +6,7 @@ let pin = localStorage.getItem("ceremonias.pin") || "";
 let events = [], admin = false, selected = "", tickets = [], batch = fresh(), stream, busy = false;
 const url = localStorage.getItem("ceremonias.url") || window.CONFIG.APPS_SCRIPT_URL;
 async function api(action, body = {}) {
-  if (!url) throw Error("Configura la URL /exec en config.js o en los ajustes del panel.");
+  if (!url) throw Error("Abre Configurar conexión y pega la URL de Eventos.");
   const response = await fetch(url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action, pin, ...body})});
   const data = await response.json();
   if (!data.ok) throw Error(data.error || "No se pudo completar la operación.");

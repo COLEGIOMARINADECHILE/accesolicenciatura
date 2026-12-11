@@ -302,12 +302,8 @@ label.pq{display:flex;gap:10px;align-items:center;margin:6px 0;color:var(--ink);
 .extstats{display:flex;gap:8px;margin:8px 0}.extstats .t{flex:1;border-radius:12px;padding:8px 6px;text-align:center;font-size:12px;font-weight:600;color:#fff;line-height:1.2}
 .extstats .t b{display:block;font-size:28px;line-height:1.1}.extstats .t span{display:block}
 .extstats .libre{background:linear-gradient(135deg,#15803d,#22c55e)}.extstats .comp{background:linear-gradient(135deg,#b45309,#f59e0b)}.extstats .tot{background:linear-gradient(135deg,#4a2fb0,#7c5cf0)}
-.lcursos{position:relative;display:flex;gap:14px;margin-top:26px;width:100%;max-width:380px}
-.lc{position:relative;flex:1;aspect-ratio:4/3;border-radius:20px;overflow:hidden;border:3px solid rgba(255,255,255,.9);box-shadow:0 14px 34px rgba(0,0,0,.4);background:linear-gradient(135deg,#ff9f43,#ff6b8b)}
-.lc img{display:block;width:100%;height:100%;object-fit:cover}
-.lc span{position:absolute;left:8px;bottom:8px;background:rgba(27,20,80,.82);color:#fff;font-weight:800;padding:3px 13px;border-radius:99px;font-size:14px}
-.lc.sinfoto img,.ft.sinfoto img{display:none}
-.lc.sinfoto::before,.ft.sinfoto::before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;font:700 54px Georgia,serif;color:rgba(255,255,255,.92);padding-bottom:18px}
+.ft.sinfoto img{display:none}
+.ft.sinfoto::before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;font:700 54px Georgia,serif;color:rgba(255,255,255,.92);padding-bottom:18px}
 .ftiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ft{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#ff9f43,#6247d9);box-shadow:var(--shadow)}
 .ft img{display:block;width:100%;height:100%;object-fit:cover}
@@ -359,12 +355,8 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 .extstats{display:flex;gap:8px;margin:8px 0}.extstats .t{flex:1;border-radius:12px;padding:8px 6px;text-align:center;font-size:12px;font-weight:600;color:#fff;line-height:1.2}
 .extstats .t b{display:block;font-size:28px;line-height:1.1}.extstats .t span{display:block}
 .extstats .libre{background:linear-gradient(135deg,#15803d,#22c55e)}.extstats .comp{background:linear-gradient(135deg,#b45309,#f59e0b)}.extstats .tot{background:linear-gradient(135deg,#4a2fb0,#7c5cf0)}
-.lcursos{position:relative;display:flex;gap:14px;margin-top:26px;width:100%;max-width:380px}
-.lc{position:relative;flex:1;aspect-ratio:4/3;border-radius:20px;overflow:hidden;border:3px solid rgba(255,255,255,.9);box-shadow:0 14px 34px rgba(0,0,0,.4);background:linear-gradient(135deg,#ff9f43,#ff6b8b)}
-.lc img{display:block;width:100%;height:100%;object-fit:cover}
-.lc span{position:absolute;left:8px;bottom:8px;background:rgba(27,20,80,.82);color:#fff;font-weight:800;padding:3px 13px;border-radius:99px;font-size:14px}
-.lc.sinfoto img,.ft.sinfoto img{display:none}
-.lc.sinfoto::before,.ft.sinfoto::before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;font:700 54px Georgia,serif;color:rgba(255,255,255,.92);padding-bottom:18px}
+.ft.sinfoto img{display:none}
+.ft.sinfoto::before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;font:700 54px Georgia,serif;color:rgba(255,255,255,.92);padding-bottom:18px}
 .ftiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ft{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#ff9f43,#6247d9);box-shadow:var(--shadow)}
 .ft img{display:block;width:100%;height:100%;object-fit:cover}
@@ -388,12 +380,11 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
     <small>COLEGIO MARINA DE CHILE · CONCEPCIÓN</small>
     <h1>Control de acceso</h1>
     <p>Transición 8° Básico ➜ 1° Medio · Ingresa tu PIN o clave</p>
-    <div class="pinrow"><input id="pin" type="password" placeholder="PIN" maxlength="30" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" id="togglePin">Mostrar</button></div>
+    <details data-conexion style="margin:12px 0;text-align:left"><summary>Configurar conexión</summary></details><div class="pinrow"><input id="pin" type="password" placeholder="PIN" maxlength="30" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" id="togglePin">Mostrar</button></div>
     <button id="btnLogin" type="submit">Ingresar</button>
     <div id="loginMsg" role="alert"></div>
     <div class="lfoot"><a href="recuperar.html" style="color:inherit">Olvidé mi PIN de administrador</a><br>¿No tienes PIN? Solicítala a la coordinación.<br><a id="btnDemo">Probar modo demo</a></div>
   </form>
-  <div class="lcursos" id="lcursos"><div class="lc" data-k="A" data-l="8° A"><img alt="8° A"><span>8° A</span></div><div class="lc" data-k="B" data-l="8° B"><img alt="8° B"><span>8° B</span></div></div>
 </div>
 
 <!-- APP -->
@@ -707,7 +698,6 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const EV = Object.assign({ nombre: "Transición 2026", largo: "Ceremonia de Transición de 8° Básico a 1° Medio", fecha: "FECHA POR DEFINIR", lugar: "LUGAR POR DEFINIR" }, (window.CONFIG && CONFIG.EV) || {});
 const FOTOS = Object.assign({ A: "fotos/8A.jpg", B: "fotos/8B.jpg" }, (window.CONFIG && CONFIG.FOTOS) || {});
 const cursoLetra = c => { const m = /8\D*([ab])\s*$/.exec(String(c || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()); return m ? m[1].toUpperCase() : ""; };
-$$("#lcursos .lc").forEach(el => { const im = el.querySelector("img"), u = FOTOS[el.dataset.k]; if (!u) { el.classList.add("sinfoto"); return; } im.onerror = () => el.classList.add("sinfoto"); im.src = u; });
 const _fotos = {};
 const cargaFoto = l => _fotos[l] || (_fotos[l] = (l && FOTOS[l]) ? loadImg(FOTOS[l]) : Promise.resolve(null));
 const fotoMini = curso => { const l = cursoLetra(curso); return l && FOTOS[l] ? `<img class="cph" src="${esc(FOTOS[l])}" alt="" onerror="this.remove()">` : ""; };
@@ -857,7 +847,7 @@ async function api(action, params = {}) {
     if (action === "used") return { ok: true, n: demoDB.inv.length, u: demoDB.inv.filter(x => x.entro).map(x => ({ c: x.codigo, h: x.hora, o: x.oper })), aus: demoDB.inv.filter(x => x.aus).map(x => x.codigo), mv: demoDB.mv || 0, hi: demoDB.hi || "" };
     return unwrap(demoApi(action, { pin: state.pin, ...params }));
   }
-  if (!state.url) throw new Error("Falta la URL del Apps Script (Yo → Avanzado).");
+  if (!state.url) throw new Error("Abre Configurar conexión en la pantalla de acceso y pega la URL de Eventos.");
   const u = new URL(state.url);
   u.search = new URLSearchParams({ action, pin: state.pin, ...params }).toString();
   const r = await fetch(u, { redirect: "follow" });
@@ -865,7 +855,7 @@ async function api(action, params = {}) {
 }
 async function apiPost(action, body) {
   if (state.demo) return unwrap(demoApi(action, { pin: state.pin, ...body }));
-  if (!state.url) throw new Error("Falta la URL del Apps Script (Yo → Avanzado).");
+  if (!state.url) throw new Error("Abre Configurar conexión en la pantalla de acceso y pega la URL de Eventos.");
   const r = await fetch(state.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, pin: state.pin, ...body }), redirect: "follow" });
   return unwrap(await r.json());
 }
@@ -2590,5 +2580,5 @@ setVh(); addEventListener("resize", setVh); addEventListener("orientationchange"
   $("#login").hidden = false;
 })();
 </script>
-</body>
+<script src="conexion.js"></script></body>
 </html>
