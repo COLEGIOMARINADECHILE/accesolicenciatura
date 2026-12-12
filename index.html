@@ -365,6 +365,26 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 .cph{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:2px solid var(--gold)}
 .cursohd{background:linear-gradient(90deg,rgba(98,71,217,.14),transparent);padding:6px 10px;border-radius:10px;border-left:4px solid var(--gold)}
 .fun,.invcard{border-left:5px solid var(--gold)}
+#login{background:linear-gradient(180deg,rgba(19,45,75,.55),rgba(19,45,75,.82)),url(portada-transicion.jpg) center/cover no-repeat fixed}
+#login .bf{display:none}
+.lcard{max-width:400px;background:rgba(255,255,255,.96);color:#132d4b;border:1px solid rgba(224,178,76,.55);border-radius:28px;padding:30px 24px 22px;margin-top:70px;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.lcard .logo{width:132px;margin:-100px auto 0;background:#fff;border-radius:50%;padding:12px;border:3px solid #e0b24c;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.lcard small{color:#132d4b;opacity:.75;letter-spacing:2.5px;margin-top:16px}
+.lcard h1{font-size:34px;letter-spacing:5px;color:#132d4b;margin:6px 0 8px}
+.lcard .gline{width:70px;height:3px;background:#e0b24c;border-radius:2px;margin:0 auto 12px}
+.lcard p{color:#3b5775;opacity:1}
+.plabel{display:block;text-align:left;font-size:13px;font-weight:700;color:#132d4b;margin:0 0 6px}
+.pinrow .lock{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;opacity:.6}
+#pin{background:#f4f7fb;border:2px solid #c9d6e6;color:#132d4b;padding-left:40px}
+#pin:focus{outline:3px solid #e0b24c;border-color:transparent}
+#togglePin{background:#e3ebf5;color:#132d4b}
+#btnLogin{background:linear-gradient(180deg,#f0c968,#d69a2c);color:#1d2b3a;box-shadow:0 8px 20px rgba(214,154,44,.45)}
+#loginMsg{color:#b42318;font-weight:600}
+.or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:#6b7f95;font-size:12px}.or:before,.or:after{content:"";flex:1;height:1px;background:#d5dfeb}
+.altbtn{width:100%;padding:13px;border-radius:14px;background:#132d4b;color:#fff;font-size:15px}
+#loginVideo{width:100%;margin-top:10px;border-radius:14px;background:#000;max-height:260px;object-fit:cover}
+.lfoot{opacity:1;color:#52687f}.lfoot a{color:#132d4b;font-weight:600}
+.famrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line)}.famrow .fn{display:flex;flex-direction:column;min-width:0}.famrow .fn b{font-size:14px;overflow:hidden;text-overflow:ellipsis}.famrow .fs{display:flex;align-items:center;gap:5px;flex-shrink:0}.famrow .fs input{width:52px;margin:0;text-align:center;padding:8px 4px}
 </style>
 </head>
 <body>
@@ -379,11 +399,17 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
     <img class="logo" src="logo.png" alt="Colegio Marina de Chile">
     <small>COLEGIO MARINA DE CHILE · CONCEPCIÓN</small>
     <h1>CEREMONIAS</h1>
-    <p>Ingresa tu PIN para ver las ceremonias</p>
-    <details data-conexion style="margin:12px 0;text-align:left"><summary>Configurar conexión</summary></details><div class="pinrow"><input id="pin" type="password" placeholder="PIN" maxlength="30" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" id="togglePin">Mostrar</button></div>
+    <div class="gline"></div>
+    <p>Ingresa para ver y administrar las ceremonias del colegio</p>
+    <details data-conexion style="margin:0 0 12px;text-align:left"><summary>Configurar conexión</summary></details>
+    <label class="plabel" for="pin">Tu PIN personal</label>
+    <div class="pinrow"><span class="lock" aria-hidden="true">🔒</span><input id="pin" type="password" placeholder="• • • • • •" maxlength="30" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" id="togglePin">Mostrar</button></div>
     <button id="btnLogin" type="submit">Ingresar</button>
     <div id="loginMsg" role="alert"></div>
-    <div class="lfoot"><a href="recuperar.html" style="color:inherit">Olvidé mi PIN de administrador</a><br>¿No tienes PIN? Solicítala a la coordinación.<br><a id="btnDemo">Probar modo demo</a></div>
+    <div class="or"><span>o también</span></div>
+    <button type="button" id="btnQr" class="altbtn">📷 Ingresar con mi código QR</button>
+    <video id="loginVideo" playsinline muted hidden></video>
+    <div class="lfoot"><a href="recuperar.html">Olvidé mi PIN de administrador</a><br>¿No tienes PIN? Solicítala a la coordinación.<br><a id="btnDemo">Probar modo demo</a></div>
   </form>
 </div>
 
@@ -483,9 +509,9 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
   </section>
 
   <section id="s-inv">
-    <div id="paneInv"><div class="card"><h2>Ceremonias guardadas</h2><a href="eventos.html">Administrar eventos e invitaciones →</a></div>
+    <div id="paneInv"><div class="card" id="famCard" hidden><h2>Invitaciones oficiales por estudiante</h2><p class="muted" style="margin:0 0 8px">Son las invitaciones de las familias, una lista por estudiante. Cambia la cantidad con − y + y pulsa Guardar. Las que ya se usaron o se asignaron no se borran.</p><div class="row" style="margin-bottom:8px"><input id="famAll" type="number" min="1" max="20" value="2" style="max-width:90px"><button class="sm" id="famAllBtn">Poner esta cantidad a todos</button></div><input id="famBuscar" placeholder="Buscar estudiante o curso…" autocomplete="off" style="margin:0 0 8px"><p class="muted" id="famResumen" style="margin:0 0 8px"></p><div id="famList"></div></div><div class="card"><h2>Ceremonias guardadas</h2><a href="eventos.html">Administrar eventos e invitaciones →</a></div>
       <div class="card">
-        <h2>Nueva invitación</h2>
+        <h2>Invitaciones adicionales, extras e invitados especiales</h2>
         <div class="opt">
           <label><input type="radio" name="tipo" value="especial" checked> Invitado especial</label>
           <label><input type="radio" name="tipo" value="adicional"> Adicional de un alumno</label>
@@ -575,11 +601,11 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
   <section id="s-func"><div class="card"><h2>Eventos e invitaciones</h2><a href="eventos.html">Crear o administrar una ceremonia →</a></div>
     <div class="seg"><button id="segAlu" class="on">Alumnos</button><button id="segImp">Importar</button><button id="segTeam">Equipo</button></div>
 
-    <div id="paneAlu"><div id="familyTools" class="card" hidden><h2>Invitaciones de las familias</h2><p>Carga la lista de estudiantes abajo, por PDF o manualmente. Luego completa las entradas para cada familia.</p><label>Entradas por estudiante<input id="familyQty" type="number" min="1" max="20" value="5"></label><button id="makeFamily">Generar entradas faltantes</button><p id="familyMsg" role="status"></p></div>
+    <div id="paneAlu"><div id="familyTools" class="card" hidden><h2>Invitaciones oficiales de las familias</h2><p>Carga la lista de estudiantes abajo, por PDF o manualmente. Elige cuántas invitaciones oficiales tendrá cada estudiante: se crean exactamente esas (si ya había más, se quitan las que sobran y no se han usado). Después puedes cambiar la cantidad de un estudiante en Invitaciones → Oficiales.</p><label>Invitaciones oficiales por estudiante<input id="familyQty" type="number" min="1" max="20" value="2"></label><button id="makeFamily">Aplicar a todos los estudiantes</button><p id="familyMsg" role="status"></p></div>
       <div class="card">
         <h2>Estudiantes</h2>
         <p class="muted" style="margin:0 0 8px">Cada estudiante tiene su propio QR y su butaca. Cuenta como asistente y aparece ocupado en el mapa. Control de acceso y administradores pueden marcar a quien <b>no asiste</b>.</p>
-        <div class="row"><button class="sm" id="aluCrear">Crear lista desde los alumnos</button><button class="sm sec" id="aluNuevo">+ Agregar alumno</button><button class="sm sec" id="aluAuto">Asignar butacas en orden</button><button class="sm danger" id="aluQuitaX">Quitar los agregados a mano</button></div>
+        <div class="row"><button class="sm" id="aluCrear">Crear lista desde los alumnos</button><button class="sm sec" id="aluNuevo">+ Agregar alumno</button><button class="sm sec" id="aluAuto">Asignar butacas en orden</button><button class="sm danger" id="aluQuitaX">Quitar los agregados a mano</button><button class="sm danger" id="aluQuitarSel" hidden>Quitar marcados (retirados)</button></div>
         <div id="aluNuevoBox" class="mailrow" style="display:none"><input id="anNom" placeholder="Nombre completo (APELLIDOS NOMBRES)" autocomplete="off"><input id="anCur" placeholder="Curso (ej. 4°A)" autocomplete="off"><input id="anRut" placeholder="RUT (ej. 12345678-9)" autocomplete="off" inputmode="text"><button class="sm" id="anOk">Guardar alumno</button><span class="muted" id="anMsg"></span></div>
         <p class="muted" id="aluMsg" style="margin:8px 0 0"></p>
       </div>
@@ -684,7 +710,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <div id="ov" role="alert"></div>
 <button id="ovX" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 
-<script src="config.js?v=20261211d"></script><script src="modelo.js?v=20261211d"></script>
+<script src="config.js?v=20261212b"></script><script src="modelo.js?v=20261212b"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -948,6 +974,7 @@ function enterApp() {
   $("#btnManual").textContent = esOrden() ? "Consultar" : "Registrar";
   $("#camMsg").textContent = esOrden() ? "Modo consulta: el QR muestra de quién es y su butaca, pero NO registra el ingreso." : "Apunta la cámara al QR de la invitación.";
   $("#cfgUrl").value = state.url; $("#cfgSound").checked = state.sound; $("#cfgVoice").checked = state.voice; $("#cfgVol").value = state.vol;
+  $("#aluQuitarSel").hidden = !(panelMeta && isAdmin());
   const general = !!panelMeta && panelMeta.qr === false;
   for (const b of $$('nav button[data-tab="scan"], nav button[data-tab="asist"]')) b.hidden = general;
   if (general) {
@@ -961,6 +988,29 @@ function enterApp() {
 }
 $("#loginForm").addEventListener("submit", e => { e.preventDefault(); try { audio(); } catch {} login($("#pin").value); });
 if(eventId) $("#btnDemo").hidden=true;
+/* ── Otra forma de entrar: leer con la cámara un código QR que contiene la PIN ── */
+let lqStream = null;
+function stopLoginCam() { if (lqStream) lqStream.getTracks().forEach(t => t.stop()); lqStream = null; const v = $("#loginVideo"); v.hidden = true; v.srcObject = null; $("#btnQr").textContent = "📷 Ingresar con mi código QR"; }
+function pinDeQr(txt) { txt = String(txt || "").trim(); try { const p = new URL(txt).searchParams.get("pin"); if (p) return p; } catch {} return txt.replace(/^pin\s*[:=]\s*/i, ""); }
+$("#btnQr").onclick = async () => {
+  if (lqStream) { stopLoginCam(); return; }
+  const msg = $("#loginMsg"); msg.textContent = "";
+  if (typeof jsQR === "undefined" || !navigator.mediaDevices) { msg.textContent = "La cámara no está disponible aquí. Escribe tu PIN."; return; }
+  try {
+    lqStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+    const v = $("#loginVideo"), cur = lqStream, c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true });
+    v.srcObject = lqStream; v.hidden = false; await v.play(); $("#btnQr").textContent = "Cancelar cámara";
+    (function frame() {
+      if (lqStream !== cur) return;
+      if (v.readyState >= 2) {
+        c.width = Math.min(v.videoWidth, 640); c.height = Math.round(c.width * v.videoHeight / v.videoWidth); x.drawImage(v, 0, 0, c.width, c.height);
+        const q = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+        if (q && q.data) { stopLoginCam(); const pin = pinDeQr(q.data); $("#pin").value = pin; login(pin); return; }
+      }
+      setTimeout(frame, 150);
+    })();
+  } catch (e) { stopLoginCam(); msg.textContent = "No se pudo usar la cámara. Revisa el permiso o escribe tu PIN."; }
+};
 $("#btnDemo").onclick = () => { state.demo = true; store.set("demo", "1"); $("#pin").value = "ADMIN1"; $("#loginMsg").style.color = "#e4dcff"; $("#loginMsg").textContent = "Demo: ADMIN1 (administrador), FUNC01 (control de acceso) u ORDEN1 (orden). Pulsa Ingresar."; };
 $("#togglePin").onclick = () => { const p = $("#pin"), v = p.type === "password"; p.type = v ? "text" : "password"; $("#togglePin").textContent = v ? "Ocultar" : "Mostrar"; };
 $("#btnLogout").onclick = logout;
@@ -1992,7 +2042,7 @@ const enviadoTxt = i => i.enviado ? "✉ ENVIADA · " + String(i.enviado).slice(
 const envioK = i => i.tipo === "EXTRA" ? (i.invitado ? "comp" : "libre") : (i.enviado ? "env" : i.correo ? "pend" : "sin");
 function marcarEnviada(i) { $$("#iList .invcard, #iNuevasList .invcard").forEach(el => { if (el.dataset.cod === i.codigo) { el.dataset.st = envioK(i); const b = el.querySelector("[data-env]"); if (b) { b.textContent = enviadoTxt(i); b.className = "envio " + envioK(i); } } }); }
 async function loadInv() {
-  if (!isAdmin()) return;
+  if (!isAdmin()) return; loadFam();
   try { const r = await api("inv_list"); invData = r.invitaciones; selInv = new Set([...selInv].filter(c => invData.some(i => i.codigo === c))); await renderInvList(); fillPdfQue(); }
   catch (e) { if (!onAuthFail(e)) $("#iList").innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
 }
@@ -2344,10 +2394,15 @@ function renderAlu() {
     div.innerHTML = `<div class="t"><label style="display:flex;gap:8px;align-items:flex-start;margin:0;color:var(--ink)"><input type="checkbox" data-sel style="width:auto;margin-top:4px"${gradSel.has(g.codigo) ? " checked" : ""}><span><b>${esc(g.nombre)}</b><br><span class="muted">${esc(g.curso)} · ${esc(g.codigo)}</span></span></label><span class="chip ${st}">${st === "aus" ? "Ausente" : st === "ok" ? "✔ Confirmado (QR)" : "Esperado"}</span></div>
       <input class="rut" placeholder="RUT (ej. 12345678-9)" value="${esc(g.rut || "")}" autocomplete="off"><div class="muted" data-c>${g.rut ? "✉ " + esc(rutCorreo(g.rut)) : "Sin RUT: no se puede enviar correo"}${g.enviado ? " · enviado " + esc(String(g.enviado).slice(0, 16).replace("T", " ")) : ""}</div>
       <div class="muted">🪑 ${g.butaca ? esc(butacaTxt(g.butaca)) : "Sin butaca asignada"}</div>
-      <div class="acts"><button class="sm sec" data-a="rut">Guardar RUT</button><button class="sm sec" data-a="seat">Butaca en mapa</button>${g.butaca ? `<button class="sm sec" data-a="noseat">Quitar butaca</button>` : ""}<button class="sm sec" data-a="aus">${st === "aus" ? "Quitar ausencia" : "Marcar ausente"}</button>${st !== "ok" && st !== "aus" ? `<button class="sm sec" data-a="in">Marcar llegada</button>` : ""}<button class="sm sec" data-a="prev">Vista previa</button><button class="sm" data-a="mail">Enviar correo</button><button class="sm danger" data-a="x" hidden></button></div><span class="muted" data-m></span>`;
+      <div class="acts"><button class="sm sec" data-a="rut">Guardar RUT</button><button class="sm sec" data-a="seat">Butaca en mapa</button>${g.butaca ? `<button class="sm sec" data-a="noseat">Quitar butaca</button>` : ""}<button class="sm sec" data-a="aus">${st === "aus" ? "Quitar ausencia" : "Marcar ausente"}</button>${st !== "ok" && st !== "aus" ? `<button class="sm sec" data-a="in">Marcar llegada</button>` : ""}<button class="sm sec" data-a="prev">Vista previa</button><button class="sm" data-a="mail">Enviar correo</button><button class="sm danger" data-a="x"${panelMeta && isAdmin() ? "" : " hidden"}>Quitar (retirado)</button></div><span class="muted" data-m></span>`;
     const m = div.querySelector("[data-m]"), say = s => { m.textContent = s; };
     div.querySelector("[data-sel]").onchange = e => { e.target.checked ? gradSel.add(g.codigo) : gradSel.delete(g.codigo); };
     const guarda = async fn => { say("Guardando…"); try { await fn(); } catch (e) { if (!onAuthFail(e)) say("✖ " + e.message); } };
+    div.querySelector('[data-a="x"]').onclick = () => guarda(async () => {
+      if (!confirm("¿Quitar a " + g.nombre + " de esta ceremonia?\nSe borran también sus invitaciones oficiales. Úsalo para estudiantes retirados.")) { say(""); return; }
+      const r = await apiPost("grad_remove", { codes: [g.codigo] }); if (r.omitidos) { say("No se puede quitar: ya registró ingreso."); return; }
+      gradSel.delete(g.codigo); await loadCheck(); await loadAlu(); loadFam();
+    });
     div.querySelector('[data-a="rut"]').onclick = () => guarda(async () => { const v = div.querySelector(".rut").value.trim(); await api("grad_edit", { code: g.codigo, rut: v }); g.rut = v; g.correo = rutCorreo(v); say("✔ RUT guardado"); div.querySelector("[data-c]").textContent = g.rut ? "✉ " + g.correo : "Sin RUT"; });
     div.querySelector('[data-a="seat"]').onclick = () => mapaButaca(g.butaca, k => guarda(async () => { await apiPost("grad_butacas", { map: { [g.codigo]: k } }); g.butaca = k; const r = recG(g); if (r) r.b = k; sala.plan = null; updateSala(true); renderAlu(); }), g.codigo, true);
     const nb = div.querySelector('[data-a="noseat"]'); if (nb) nb.onclick = () => guarda(async () => { await apiPost("grad_butacas", { map: { [g.codigo]: "" } }); g.butaca = ""; const r = recG(g); if (r) r.b = ""; sala.plan = null; updateSala(true); renderAlu(); });
@@ -2368,6 +2423,12 @@ function renderAlu() {
   });
   if (l.length > 400) box.insertAdjacentHTML("beforeend", `<p class="muted">Mostrando 400 de ${l.length}. Usa el buscador o elige un curso.</p>`);
 }
+$("#aluQuitarSel").onclick = async () => {
+  const codes = [...gradSel]; if (!codes.length) { $("#aluMsg").textContent = "Marca con la casilla a los estudiantes retirados y vuelve a pulsar."; return; }
+  if (!confirm("¿Quitar a " + codes.length + " estudiante(s) de esta ceremonia, con sus invitaciones oficiales? No se puede deshacer.")) return;
+  try { const r = await apiPost("grad_remove", { codes }); gradSel.clear(); await loadCheck(); await loadAlu(); loadFam(); $("#aluMsg").textContent = r.quitados + " estudiantes quitados" + (r.omitidos ? " · " + r.omitidos + " no se quitaron porque ya ingresaron" : "") + "."; }
+  catch (e) { if (!onAuthFail(e)) $("#aluMsg").textContent = e.message; }
+};
 $("#aluBuscar").oninput = renderAlu; $("#aluCurso").onchange = renderAlu;
 $$("#aluTabs button").forEach(b => b.onclick = () => { gradFiltro = b.dataset.af; renderAlu(); });
 $("#aluSelTodos").onclick = () => { gradData.forEach(g => gradSel.add(g.codigo)); renderAlu(); $("#aluOut").textContent = `${gradSel.size} alumnos marcados` + (gradData.some(g => !g.rut) ? ` (${gradData.filter(g => !g.rut).length} sin RUT: se omitirán al enviar)` : "") + "."; };
@@ -2430,16 +2491,19 @@ async function pdfLib() {
   try { const w = await (await fetch(base + "pdf.worker.min.js")).text(); pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([w], { type: "text/javascript" })); } catch { pdfjsLib.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.js"; }
   return pdfjsLib;
 }
+let retiradosOmitidos = 0;
+const esRetirado = s => /retirad|trasladad|desvinculad|dado de baja/i.test(String(s || ""));
 async function leerPdfLista(file) {
-  const lib = await pdfLib(), doc = await lib.getDocument({ data: await file.arrayBuffer() }).promise, out = []; let curso = "";
+  const lib = await pdfLib(), doc = await lib.getDocument({ data: await file.arrayBuffer() }).promise, out = []; let curso = "", secRet = false;
   for (let p = 1; p <= doc.numPages; p++) {
     const tc = await (await doc.getPage(p)).getTextContent(), rows = [];
     tc.items.forEach(it => { if (!it.str.trim()) return; const y = Math.round(it.transform[5]); let r = rows.find(r => Math.abs(r.y - y) <= 2); if (!r) rows.push(r = { y, it: [] }); r.it.push(it); });
     rows.sort((a, b) => b.y - a.y).forEach(r => {
       const line = r.it.sort((a, b) => a.transform[4] - b.transform[4]).map(i => i.str.trim()).join(" ").replace(/\s+/g, " ");
-      const mc = /Curso\s*:?.*?(\d{1,2}\s*[°º]?\s*(?:medio|b[áa]sico)\s*[A-Za-z]?)/i.exec(line); if (mc) curso = mc[1].replace(/\s+/g, " ").replace(/medio\s*([a-z])$/i, (m, l) => "medio " + l.toUpperCase());
+      const mc = /Curso\s*:?.*?(\d{1,2}\s*[°º]?\s*(?:medio|b[áa]sico)\s*[A-Za-z]?)/i.exec(line); if (mc) { curso = mc[1].replace(/\s+/g, " ").replace(/medio\s*([a-z])$/i, (m, l) => "medio " + l.toUpperCase()); secRet = false; }
       const m = /^\d+\s+(\d{1,2}\.?\d{3}\.?\d{3}-[\dKk])\s+(.+?)\s+\d{1,2}\s+\d{2}\/\d{2}\/\d{4}/.exec(line);
-      if (m) out.push({ rut: m[1].replace(/\./g, "").toUpperCase(), nombre: m[2].trim(), curso });
+      if (!m && esRetirado(line)) secRet = true;          // encabezado «Retirados»: todo lo que sigue en ese curso no va
+      if (m) { if (secRet || esRetirado(line)) retiradosOmitidos++; else out.push({ rut: m[1].replace(/\./g, "").toUpperCase(), nombre: m[2].trim(), curso }); }
     });
   }
   return out;
@@ -2447,7 +2511,8 @@ async function leerPdfLista(file) {
 async function leerTablaLista(file) {
   const wb = XLSX.read(await file.arrayBuffer(), { type: "array" }), out = [];
   wb.SheetNames.forEach(n => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: "", raw: false }).forEach(row => {
-    const cells = row.map(c => String(c).trim()), ir = cells.findIndex(c => /^\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]$/.test(c)); if (ir < 0) return;
+    const cells = row.map(c => String(c).trim()); if (cells.some(esRetirado) || esRetirado(n)) { if (cells.some(c => /^\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]$/.test(c))) retiradosOmitidos++; return; }
+    const ir = cells.findIndex(c => /^\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]$/.test(c)); if (ir < 0) return;
     const nombre = cells.filter((c, i) => i !== ir && /[A-Za-zÁÉÍÓÚÑáéíóúñ]{2,}/.test(c) && !/^\d/.test(c)).sort((a, b) => b.length - a.length)[0];
     if (nombre) out.push({ rut: cells[ir].replace(/\./g, "").toUpperCase(), nombre, curso: "" });
   }));
@@ -2467,18 +2532,18 @@ $("#aluFile").onchange = async e => {
   const out = $("#aluImpOut"), files = [...e.target.files]; if (!files.length) return; $("#aluImpOk").hidden = true; out.textContent = "Leyendo…";
   try {
     if (!gradData.length) await loadAlu();
-    let lista = []; for (const fl of files) lista = lista.concat(/\.pdf$/i.test(fl.name) ? await leerPdfLista(fl) : await leerTablaLista(fl));
+    retiradosOmitidos = 0; let lista = []; for (const fl of files) lista = lista.concat(/\.pdf$/i.test(fl.name) ? await leerPdfLista(fl) : await leerTablaLista(fl));
     if (!lista.length) { out.textContent = "No encontré alumnos con RUT en ese archivo. Debe ser la «Lista de Curso» del SIGE (PDF) o una planilla con columnas de RUT y nombre."; return; }
     if(panelMeta) {
       const known=new Map(gradData.filter(g=>g.rut).map(g=>[g.rut.replace(/\./g,"").toUpperCase(),g]));
       const unique=[...new Map(lista.map(it=>[it.rut,it])).values()];
       impAlu=unique.map(it=>({ ...it,g:known.get(it.rut) || gradData.find(g=>!g.rut && nrm(g.nombre)===nrm(it.nombre) && (!it.curso || nrm(it.curso)===nrm(g.curso))) }));
       const fresh=impAlu.filter(x=>!x.g).length;
-      out.textContent=fresh+" estudiantes nuevos y "+(impAlu.length-fresh)+" existentes. "+impAlu.slice(0,6).map(x=>x.nombre).join(" · ");
+      out.textContent=fresh+" estudiantes nuevos y "+(impAlu.length-fresh)+" existentes."+(retiradosOmitidos ? " Se omitieron "+retiradosOmitidos+" retirados." : "")+" "+impAlu.slice(0,6).map(x=>x.nombre).join(" · ");
       $("#aluImpOk").textContent="Confirmar lista de "+impAlu.length+" estudiantes"; $("#aluImpOk").hidden=false;return;
     }
     impAlu = emparejaLista(lista); const si = impAlu.filter(x => x.g), no = impAlu.filter(x => !x.g);
-    out.innerHTML = `Leí <b>${lista.length}</b> alumnos con RUT en ${files.length} archivo(s). Coinciden con estudiantes: <b>${si.length}</b>.` + (no.length ? ` Sin coincidencia: <b>${no.length}</b> (${esc(no.slice(0, 6).map(x => x.nombre).join("; "))}${no.length > 6 ? "…" : ""}).` : "");
+    out.innerHTML = `Leí <b>${lista.length}</b> alumnos con RUT en ${files.length} archivo(s)${retiradosOmitidos ? " (se omitieron " + retiradosOmitidos + " retirados)" : ""}. Coinciden con estudiantes: <b>${si.length}</b>.` + (no.length ? ` Sin coincidencia: <b>${no.length}</b> (${esc(no.slice(0, 6).map(x => x.nombre).join("; "))}${no.length > 6 ? "…" : ""}).` : "");
     $("#aluImpOk").textContent = `Cargar ${si.length} RUT`; $("#aluImpOk").hidden = !si.length;
   } catch (er) { out.textContent = "✖ " + er.message; }
 };
@@ -2592,6 +2657,7 @@ async function loadFun() {
           <button class="sm" data-fa="edit">Editar</button>
           <button class="sec sm" data-fa="send">Reenviar PIN</button>
           <button class="sec sm" data-fa="reset">Nueva PIN</button>
+          <button class="sec sm" data-fa="qr">QR de acceso</button>
           <button class="sec sm" data-fa="toggle">${f.activo ? "Desactivar" : "Activar"}</button>
           <button class="danger sm" data-fa="del">Eliminar</button>
         </div></div>`).join("") : `<p class="muted">Aún no hay funcionarios. Crea el primero arriba.</p>`;
@@ -2613,6 +2679,7 @@ $("#fList").addEventListener("click", async e => {
   const btn = e.target.closest("[data-fa]"); if (!btn) return;
   const correo = btn.closest(".fun").dataset.mail, a = btn.dataset.fa;
   try {
+    if (a === "qr") { const fn = btn.closest(".fun"); mostrarQrAcceso(fn.dataset.nombre, fn.querySelector(".pinview").dataset.pin); return; }
     if (a === "edit") { abrirEdicionFun(btn.closest(".fun")); return; }
     if (a === "edit-no") { loadFun(); return; }
     if (a === "edit-ok") { const bx = btn.closest(".editfun"), v = k => bx.querySelector(`[data-e="${k}"]`).value.trim(); await api("func_edit", { correo, nuevoCorreo: correoCompleto(v("correo")), nombre: v("nombre"), rol: v("rol"), funcion: v("funcion") }); loadFun(); return; }
@@ -2624,14 +2691,57 @@ $("#fList").addEventListener("click", async e => {
   } catch (er) { if (!onAuthFail(er)) alert(er.message); }
 });
 
+function mostrarQrAcceso(nombre, pin) {
+  if (typeof qrcode === "undefined") { alert("No se pudo cargar el generador de QR (¿sin internet?)."); return; }
+  const qr = qrcode(0, "M"); qr.addData(pin); qr.make();
+  const ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;z-index:99;background:rgba(10,20,35,.75);display:flex;align-items:center;justify-content:center;padding:20px";
+  ov.innerHTML = `<div style="background:#fff;color:#132d4b;border-radius:20px;padding:22px;max-width:320px;width:100%;text-align:center"><img src="logo.png" alt="" style="width:64px"><h3 style="margin:8px 0 2px;font-family:Georgia,serif">${esc(nombre)}</h3><p style="margin:0 0 10px;font-size:13px;color:#52687f">Código QR de acceso a Ceremonias. Es personal: no lo compartas.</p><div style="display:inline-block;padding:8px;background:#fff">${qr.createSvgTag(6, 0)}</div><p style="font-size:12px;color:#52687f;margin:8px 0 12px">En la pantalla de acceso: «Ingresar con mi código QR».</p><button class="sm" style="width:100%">Cerrar</button></div>`;
+  ov.onclick = e => { if (e.target === ov || e.target.tagName === "BUTTON") ov.remove(); };
+  document.body.appendChild(ov);
+}
 /* Alto real visible (iOS/in-app browsers) */
 function setVh() { document.documentElement.style.setProperty("--vh", window.innerHeight + "px"); }
 setVh(); addEventListener("resize", setVh); addEventListener("orientationchange", () => setTimeout(setVh, 250));
 
+function famMsg(r) { return (r.created ? r.created + " creadas" : "") + (r.created && r.removed ? " · " : "") + (r.removed ? r.removed + " quitadas" : "") + (!r.created && !r.removed ? "Sin cambios" : "") + (r.kept ? " · " + r.kept + " no se quitaron porque ya se usaron o se asignaron" : ""); }
 $("#makeFamily").onclick=async()=>{
   const button=$("#makeFamily"); button.disabled=true;
-  try {const r=await apiPost("panel_family",{count:+$("#familyQty").value});$("#familyMsg").textContent=r.created+" entradas nuevas. Puedes imprimirlas desde Invitaciones.";await loadCheck();await refresh(true);}
+  try {const r=await apiPost("panel_family",{count:+$("#familyQty").value});$("#familyMsg").textContent=famMsg(r)+". Revísalas y edítalas en Invitaciones → Oficiales.";await loadCheck();await refresh(true);loadFam();}
   catch(e){$("#familyMsg").textContent=e.message;}finally{button.disabled=false;}
+};
+/* ───────── Invitaciones oficiales por alumno: ver y editar la cantidad ───────── */
+let famData = [], famEdit = new Map();
+async function loadFam() {
+  const card = $("#famCard"); if (!card) return; card.hidden = !(panelMeta && isAdmin()); if (card.hidden) return;
+  try { const r = await apiPost("panel_family_list", {}); famData = r.alumnos; famEdit.clear(); renderFam(); }
+  catch (e) { if (!onAuthFail(e)) $("#famResumen").textContent = e.message; }
+}
+function renderFam() {
+  const q = nrm($("#famBuscar").value), box = $("#famList");
+  const tot = famData.reduce((s, a) => s + a.total, 0), usadas = famData.reduce((s, a) => s + a.ingresadas, 0);
+  $("#famResumen").textContent = famData.length ? `${famData.length} estudiantes · ${tot} invitaciones oficiales · ${usadas} ya ingresaron` : "Aún no hay estudiantes: impórtalos en Admin → Alumnos.";
+  const l = famData.filter(a => nrm(a.nombre + " " + a.curso + " " + a.codigo).includes(q)).sort((a, b) => a.curso.localeCompare(b.curso, "es") || a.nombre.localeCompare(b.nombre, "es"));
+  box.innerHTML = ""; let prev = null;
+  l.slice(0, 300).forEach(a => {
+    if (a.curso !== prev) { prev = a.curso; const h = document.createElement("h3"); h.className = "cursohd"; h.textContent = a.curso; box.appendChild(h); }
+    const row = document.createElement("div"); row.className = "famrow"; row.dataset.cod = a.codigo;
+    const val = famEdit.has(a.codigo) ? famEdit.get(a.codigo) : a.total;
+    row.innerHTML = `<div class="fn"><b>${esc(a.nombre)}</b><span class="muted">${a.ingresadas ? a.ingresadas + " ingresaron · " : ""}${a.tocadas ? a.tocadas + " asignadas/usadas" : "sin usar"}</span></div><div class="fs"><button class="sm sec" data-d="-1" aria-label="Menos">−</button><input type="number" min="0" max="20" value="${val}" inputmode="numeric" aria-label="Cantidad"><button class="sm sec" data-d="1" aria-label="Más">+</button><button class="sm" data-save hidden>Guardar</button></div>`;
+    const inp = row.querySelector("input"), sv = row.querySelector("[data-save]");
+    const upd = () => { let n = Math.max(0, Math.min(20, parseInt(inp.value, 10) || 0)); inp.value = n; if (n !== a.total) { famEdit.set(a.codigo, n); sv.hidden = false; } else { famEdit.delete(a.codigo); sv.hidden = true; } };
+    row.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { inp.value = (parseInt(inp.value, 10) || 0) + +b.dataset.d; upd(); });
+    inp.oninput = upd; if (famEdit.has(a.codigo)) sv.hidden = false;
+    sv.onclick = async () => { sv.disabled = true; try { const r = await apiPost("panel_family_set", { code: a.codigo, count: +inp.value }); famEdit.delete(a.codigo); const m = a.nombre + ": " + famMsg(r) + "."; await loadCheck(); await loadFam(); $("#famResumen").textContent = m; } catch (e) { if (!onAuthFail(e)) $("#famResumen").textContent = e.message; } finally { sv.disabled = false; } };
+    box.appendChild(row);
+  });
+  if (l.length > 300) box.insertAdjacentHTML("beforeend", `<p class="muted">Mostrando 300 de ${l.length}. Usa el buscador.</p>`);
+}
+$("#famBuscar").oninput = renderFam;
+$("#famAllBtn").onclick = async () => {
+  const n = +$("#famAll").value; if (!(n >= 1 && n <= 20)) { $("#famResumen").textContent = "Elige entre 1 y 20."; return; }
+  if (!confirm("Todos los estudiantes quedarán con " + n + " invitaciones oficiales. Se quitarán las que sobren y no se hayan usado ni asignado. ¿Continuar?")) return;
+  $("#famAllBtn").disabled = true;
+  try { const r = await apiPost("panel_family", { count: n }); const m = famMsg(r) + "."; await loadCheck(); await loadFam(); $("#famResumen").textContent = m; } catch (e) { if (!onAuthFail(e)) $("#famResumen").textContent = e.message; } finally { $("#famAllBtn").disabled = false; }
 };
 /* ───────── Inicio ───────── */
 (async () => {

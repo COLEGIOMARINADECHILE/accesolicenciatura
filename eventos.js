@@ -18,7 +18,10 @@ async function run(task) {
   el("status").textContent = "Procesando…";
   el("desk").inert = el("login").inert = true;
   try { el("status").textContent = await task() || ""; }
-  catch (error) { el("status").textContent = error.message; }
+  catch (error) {
+    el("status").textContent = error.message;
+    if (/PIN incorrecta|desactivada/i.test(error.message)) { localStorage.removeItem("ceremonias.pin"); setTimeout(() => location.replace("index.html"), 1200); }
+  }
   finally { busy = false; el("desk").inert = el("login").inert = false; }
 }
 let model="", previewVersion=0;
@@ -185,7 +188,8 @@ el("print").onclick = ()=>run(async()=>{
   }
   el("paper").replaceChildren(pages); window.print();
 });
-if (pin) run(()=>load());
+// El acceso (PIN) es siempre la primera pantalla: sin sesión se vuelve a index.html.
+if (pin) run(()=>load()); else location.replace("index.html");
 
 el("modelFile").onchange=()=>run(async()=>{
   const file=el("modelFile").files[0]; if(!file) return;
