@@ -63,7 +63,7 @@ window.ceremonyCard = async function(meta, background, ticket, qrText) {
     centered(day,800,"32px Georgia",ink,595);
     centered(meta.time ? meta.time+" horas" : "Hora por definir",846,"24px Georgia",ink,540);
     centered(meta.place || "Lugar por definir",896,"23px Georgia",ink,590);
-    const recipient=ticket?.invitado || ticket?.estudiante || ticket?.nombre || "Familia del estudiante";
+    const recipient=ticket?.invitado || ticket?.estudiante || ticket?.nombre || (meta.qr===false ? "" : "Familia del estudiante");
     centered(recipient,988,"italic 30px Georgia",ink,480);
     centered(tagline,1023,"19px Arial",ink,425);
     }
@@ -116,7 +116,7 @@ window.ceremonyCard = async function(meta, background, ticket, qrText) {
   label(date+" · "+(meta.time || "Hora por definir"),background?925:845,34,ink);
   label(meta.place || "Lugar por definir",background?972:910,27,ink,"Arial");
   line(55,1010,770,gold);
-  const recipient=ticket?.invitado || ticket?.estudiante || ticket?.nombre || "Familia del estudiante";
+  const recipient=ticket?.invitado || ticket?.estudiante || ticket?.nombre || (meta.qr===false ? "" : "Familia del estudiante");
   g.textAlign="left";g.fillStyle=ink;g.font="34px Georgia";g.fillText(recipient,64,1085,580);
   g.font="22px Arial";g.fillText(ticket?.codigo ? tagline : "Vista previa de la invitación",64,1140,570);
   if(general){
@@ -177,6 +177,6 @@ function drawCompassInvitation(g,meta,ticket,logo){
   text(meta.time ? meta.time+" horas" : "Hora por definir",759,"28px Arial",navy);
   text(meta.place || "Lugar por definir",809,"28px Arial",navy);
   g.fillStyle="#c7ba9a";g.fillRect(92,897,692,1.5);
-  text(ticket?.invitado || ticket?.estudiante || ticket?.nombre || "Familia del estudiante",987,"34px Georgia",navy,482);
+  text(ticket?.invitado || ticket?.estudiante || ticket?.nombre || (meta.qr===false ? "" : "Familia del estudiante"),987,"34px Georgia",navy,482);
   text(ticket?.codigo ? (meta.qr===false ? "Presente esta invitación al ingresar" : "Entrada "+ticket.codigo+" · Uso único") : "Vista previa",1033,"22px Arial",navy,482);
 }

@@ -75,12 +75,12 @@ async function openEvent(id) {
   batch = fresh(); preview();
   if (meta && admin) {
     const data = await api("event_detail",{id}); tickets = data.tickets;
-    model=data.model || ""; el("cardStyle").value=model || "coleccion:costa"; preview(); el("report").hidden=!tickets.length; report();
+    model=data.model || ""; libSel=""; el("cardStyle").value=model.startsWith("data:") ? "" : (model || "coleccion:costa"); preview(); el("report").hidden=!tickets.length; report();
   }
 }
 const coverOf = e => /licenciatura/i.test(e.type) ? "portada-licenciatura.jpg" : /transici|8[º°]|octavo/i.test(e.type) ? "portada-transicion.jpg" : "portada-general.jpg";
 function showManage(on) {   // «manage» (editar / crear ceremonias) solo existe para el administrador
-  on = on && admin; if (on && !(history.state && history.state.manage)) history.pushState({manage:1},""); el("manage").hidden = !on; el("gallery").hidden = on; el("hero").hidden = on;
+  el("libModels").hidden = on || !admin; on = on && admin; if (on && !(history.state && history.state.manage)) history.pushState({manage:1},""); el("manage").hidden = !on; el("gallery").hidden = on; el("hero").hidden = on;
   if (!on) stopCamera();
 }
 function buildGallery() {
@@ -119,7 +119,7 @@ async function load(preferred) {
   el("login").hidden = true; el("desk").hidden = false; el("create").hidden = !admin; el("models").hidden = !admin;
   el("register").textContent = data.role !== "orden" ? "Registrar ingreso" : "Validar invitación";
   localStorage.setItem("ceremonias.pin",pin);
-  buildGallery();
+  buildGallery(); libLoad().catch(()=>{});
   if (preferred && admin) { await openEvent(preferred); showManage(true); } else showManage(false);
 }
 el("backGallery").onclick = () => { if (history.state && history.state.manage) history.back(); else run(async () => { showManage(false); await load(); }); };
@@ -205,8 +205,32 @@ el("modelFile").onchange=()=>run(async()=>{
   model=data;el("cardStyle").value="";el("saveModel").disabled=false;preview();return "Revisa el diseño y pulsa Guardar modelo.";
 });
 async function saveModel(value){
-  await api("event_model",{id:selected,image:value});model=value;el("cardStyle").value=value || "coleccion:costa";el("modelFile").value="";el("saveModel").disabled=true;preview();return "Modelo guardado para este evento.";
+  await api("event_model",{id:selected,image:value});model=value;el("cardStyle").value=value.startsWith("data:") ? (libSel||"") : (value || "coleccion:costa");el("modelFile").value="";el("saveModel").disabled=true;preview();return "Modelo guardado para este evento.";
 }
 el("saveModel").onclick=()=>run(()=>saveModel(model));
 el("defaultModel").onclick=()=>run(()=>saveModel(""));
-el("cardStyle").onchange=()=>{model=el("cardStyle").value;el("modelFile").value="";el("saveModel").disabled=false;preview();};
+el("cardStyle").onchange=()=>{const v=el("cardStyle").value;el("modelFile").value="";if(v.startsWith("lib:")){libSel=v;run(async()=>{model=(await api("modelo_get",{id:v.slice(4)})).img;el("saveModel").disabled=false;preview();return "Revisa el diseño y pulsa Guardar modelo.";});return;}libSel="";model=v;el("saveModel").disabled=false;preview();};
+/* ───────── Biblioteca general de modelos de invitación ───────── */
+let libItems = [], libSel = "";
+async function libLoad() {
+  if (!admin) return;
+  libItems = (await api("modelo_list")).items;
+  el("libGrid").replaceChildren(...libItems.map(m => { const d = document.createElement("div"); d.className = "libItem"; const i = document.createElement("img"); i.src = m.thumb; i.alt = m.nombre; const b = document.createElement("b"); b.textContent = m.nombre; const x = document.createElement("button"); x.type = "button"; x.className = "secondary"; x.textContent = "Eliminar"; x.onclick = () => { if (confirm("¿Eliminar el modelo «" + m.nombre + "»? Las ceremonias que ya lo usan no cambian.")) run(async () => { await api("modelo_del", { id: m.id }); await libLoad(); return "Modelo eliminado."; }); }; d.append(i, b, x); return d; }));
+  const keep = el("cardStyle").value;
+  el("libOpts").replaceChildren(...libItems.map(m => new Option(m.nombre, "lib:" + m.id))); el("libOpts").hidden = !libItems.length;
+  if ([...el("cardStyle").options].some(o => o.value === keep)) el("cardStyle").value = keep;
+}
+async function procImagen(file, maxW, maxH, q) {
+  const image = await createImageBitmap(file), s = Math.min(1, maxW / image.width, maxH / image.height);
+  const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(image.width * s)); c.height = Math.max(1, Math.round(image.height * s));
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(image, 0, 0, c.width, c.height); image.close();
+  return c.toDataURL("image/jpeg", q);
+}
+el("libAdd").onclick = () => run(async () => {
+  const file = el("libFile").files[0], nombre = el("libNombre").value.trim();
+  if (!nombre) throw Error("Escribe un nombre para el modelo."); if (!file) throw Error("Elige un archivo PNG o JPG.");
+  if (!["image/jpeg", "image/png"].includes(file.type)) throw Error("Selecciona una imagen PNG o JPG.");
+  const image = await procImagen(file, 1200, 1500, .78); if (image.length > 1000000) throw Error("La imagen es demasiado pesada. Prueba una versión de menor resolución.");
+  await api("modelo_add", { nombre, image, thumb: await procImagen(file, 240, 320, .7) });
+  el("libNombre").value = ""; el("libFile").value = ""; await libLoad(); return "✔ Modelo subido. Ya puedes elegirlo en cualquier ceremonia.";
+});
