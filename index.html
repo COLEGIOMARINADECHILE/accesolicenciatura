@@ -755,7 +755,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <div id="ov" role="alert"></div>
 <button id="ovX" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 
-<script src="config.js?v=20261212m"></script><script defer src="insignia.js?v=20261212m"></script><script src="modelo.js?v=20261212m"></script>
+<script src="config.js?v=20261212n"></script><script defer src="insignia.js?v=20261212n"></script><script src="modelo.js?v=20261212n"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -1024,7 +1024,7 @@ function enterApp() {
   for (const b of $$('nav button[data-tab="scan"], nav button[data-tab="asist"], nav button[data-tab="panel"], nav button[data-tab="alum"], nav button[data-tab="inv"]')) b.hidden = general || (b.dataset.admin !== undefined && !isAdmin());
   $("nav button[data-tab=gen]").hidden = !(general && isAdmin()); $("#segAlu").hidden = $("#segImp").hidden = general; if (general && isAdmin()) seg("team");
   if (general) {
-    const n = panelMeta.max || 2, txt = "Ceremonia con invitación general (sin QR): cada invitación vale para hasta " + n + " persona" + (n > 1 ? "s" : "") + ". No se escanea ni se registra el ingreso.";
+    const n = panelMeta.max || 2, txt = "Ceremonia con invitación general (sin QR): cada invitación se extiende a " + n + " persona" + (n > 1 ? "s" : "") + ". No se escanea ni se registra el ingreso.";
     $("#familyQty").value = 1;
     $("#btnIAdd").textContent = "Crear invitación general";
     $("#familyTools").querySelector("p").textContent = txt + " Carga la lista de estudiantes y genera una invitación por familia.";
@@ -1388,7 +1388,7 @@ function renderPanel() {
   if(panelMeta && panelMeta.qr===false){
     const n=panelMeta.max||2;
     $("#familyAverage").hidden=false;
-    $("#familyAverage").textContent="Invitación general · válida para hasta "+n+" persona"+(n>1?"s":"")+" por invitación. Sin código QR ni control de ingreso.";
+    $("#familyAverage").textContent="Invitación general · se extiende a "+n+" persona"+(n>1?"s":"")+" por invitación. Sin código QR ni control de ingreso.";
   } else if(panelMeta){
     const families=new Set();let entered=0;
     for(const r of state.inv.values()){

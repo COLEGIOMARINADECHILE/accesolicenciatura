@@ -19,9 +19,25 @@ window.estiloLetra = meta => window.ESTILOS_LETRA[(meta && meta.font) || ""] || 
 window.cargaFuentes = async est => {
   if (!est.load.length || !document.fonts) return;
   await Promise.race([Promise.all(est.load.map(f => document.fonts.load(f, "Aáñ").catch(() => 0))), new Promise(r => setTimeout(r, 3500))]);
-};window.ceremonyCard = async function(meta, background, ticket, qrText) {
+};/* Textos extra (antes / después del título): ajusta el texto en hasta 3 líneas. mode "above": y = línea base de la última línea; "below": y = línea base de la primera. */
+function extraWrap(g,text,size,width){
+  const words=String(text||"").trim().split(/\s+/).filter(Boolean),lines=[];let row="";
+  g.font="italic "+size+"px Georgia";
+  for(const w of words){const n=row?row+" "+w:w;if(row && g.measureText(n).width>width){lines.push(row);row=w;}else row=n;}
+  if(row) lines.push(row);
+  return lines.slice(0,3);
+}
+function extraDraw(g,text,x,y,mode,opt){
+  const o=opt||{},size=o.size||27,lines=extraWrap(g,text,size,o.width||600);
+  if(!lines.length) return 0;
+  const lh=size+9,start=mode==="above" ? y-(lines.length-1)*lh : y;
+  lines.forEach((l,i)=>{g.save();g.shadowColor=o.glowColor||"rgba(252,248,237,.95)";g.shadowBlur=8;g.textAlign=o.align||"center";g.fillStyle=o.color||"#172e48";g.font="italic "+size+"px Georgia";g.fillText(l,x,start+i*lh,o.width||600);g.restore();});
+  return lines.length;
+}
+window.ceremonyCard = async function(meta, background, ticket, qrText) {
   const c=document.createElement("canvas"); c.width=880; c.height=1200;
   const g=c.getContext("2d"), ink="#172e48", gold="#b59660";
+  const PRE=String(meta.pre||"").trim(), POST=String(meta.post||"").trim();
   const EST=window.estiloLetra(meta); await window.cargaFuentes(EST);
   if(EST.body!=="Georgia"){
     const nat=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,"font");
@@ -37,14 +53,14 @@ window.cargaFuentes = async est => {
   const general=meta.qr===false, maxP=Math.max(1,parseInt(meta.max,10)||2);
   const tagline=ticket?.codigo ? (general ? "Presente esta invitación al ingresar" : "Entrada "+ticket.codigo+" · Uso único") : "Vista previa";
   function badge(cx,y,w){
-    const bw=Math.max(w,200), bh=84;
-    g.save();g.fillStyle="rgba(252,248,237,.9)";g.strokeStyle="rgba(181,150,96,.9)";g.lineWidth=2;
+    const bw=Math.max(w,200),bh=108,k=bw<230 ? .82 : 1;
+    g.save();g.fillStyle="rgba(252,248,237,.93)";g.strokeStyle="rgba(181,150,96,.95)";g.lineWidth=2;
     g.beginPath();g.roundRect(cx-bw/2,y-2,bw,bh,14);g.fill();g.stroke();g.restore();
     g.textAlign="center";g.fillStyle=ink;
-    g.font="bold 28px Georgia";g.fillText("Hasta "+maxP+(maxP>1 ? " personas" : " persona"),cx,y+36,bw-20);
-    g.font="16px Arial";g.fillText("Invitación general · sin QR",cx,y+64,bw-20);
-  }
-  g.fillStyle="#fcf8ed";g.fillRect(0,0,880,1200);
+    g.font="italic "+Math.round(19*k)+"px Georgia";g.fillText("Se extiende la invitación a",cx,y+27,bw-16);
+    g.font="bold "+Math.round(34*k)+"px Georgia";g.fillText(maxP+(maxP>1 ? " personas" : " persona"),cx,y+66,bw-16);
+    g.font=Math.round(14*k)+"px Arial";g.fillStyle="#5d6f7a";g.fillText("Invitación general",cx,y+92,bw-16);
+  }  g.fillStyle="#fcf8ed";g.fillRect(0,0,880,1200);
   const compass = background==="coleccion:brujula";
   const fullCard = compass || !background || background==="coleccion:hortensias" || background==="coleccion:costa";
   if(fullCard){
@@ -65,10 +81,11 @@ window.cargaFuentes = async est => {
     centered("C O N C E P C I Ó N",298,"15px Arial",ink,360);
     const title=meta.type || "Ceremonia de transición de 8° básico";
     if (/transici[oó]n/i.test(title) && /8[º°]|octavo/i.test(title)){
+      if(PRE) extraDraw(g,PRE,x,364,"above",{width:600});
       centered("Ceremonia de",409,"italic 36px Georgia",ink,500);
       centered("Transición",535,"92px 'Segoe Script', cursive",ink,620);
       centered("O C T A V O   B Á S I C O",604,"26px Georgia",ink,520);
-      centered("Celebremos juntos el paso a enseñanza media.",675,"italic 25px Georgia",ink,615);
+      if(POST) extraDraw(g,POST,x,668,"below",{width:600}); else centered("Celebremos juntos el paso a enseñanza media.",675,"italic 25px Georgia",ink,615);
     }else{
       const lines=[];let row="";g.font="48px Georgia";
       for(const word of title.split(/\s+/)){
@@ -76,6 +93,8 @@ window.cargaFuentes = async est => {
         if(row && g.measureText(next).width>600){lines.push(row);row=word;}else row=next;
       }
       lines.push(row);lines.forEach((t,i)=>centered(t,505+(i-(lines.length-1)/2)*58,"48px Georgia",ink,610));
+      if(PRE) extraDraw(g,PRE,x,505-(lines.length-1)*29-66,"above",{width:600});
+      if(POST) extraDraw(g,POST,x,505+(lines.length-1)*29+58,"below",{width:600});
     }
     const day=fechaLarga(meta.day);
     line(x-125,739,250,gold);
@@ -99,31 +118,39 @@ window.cargaFuentes = async est => {
     return c;
   }
   if(background && /^data:image\//.test(background)){
-    // Modelo subido: la imagen cubre toda la invitación y los datos se escriben encima, como en los diseños del colegio.
+    // Modelo subido: la imagen cubre toda la invitación y los datos se escriben encima sobre paneles translúcidos para que siempre se lean.
     const [im,logo]=await Promise.all([image(background),image(window.INSIGNIA_INV||"logo.png")]);
     const sc=Math.max(880/im.width,1200/im.height),iw=im.width*sc,ih=im.height*sc;
     g.drawImage(im,(880-iw)/2,(1200-ih)/2,iw,ih);
-    const gr=g.createLinearGradient(0,660,0,1200);gr.addColorStop(0,"rgba(252,248,237,0)");gr.addColorStop(.3,"rgba(252,248,237,.5)");gr.addColorStop(1,"rgba(252,248,237,.66)");
-    g.fillStyle=gr;g.fillRect(0,660,880,540);
+    const vel=(meta.vel===undefined||meta.vel==="") ? 2 : Math.max(0,Math.min(3,parseInt(meta.vel,10)||0)),claro=meta.tinta==="claro";
+    const alpha=[0,.45,.8,.94][vel],inkC=claro ? "#fffaf0" : ink,goldC=claro ? "#e8cf9a" : gold;
+    const panelC=claro ? "rgba(16,32,52,"+alpha+")" : "rgba(252,248,237,"+alpha+")",glowC=claro ? "rgba(16,32,52,.9)" : "rgba(252,248,237,.95)";
     const x=440;
-    function put(text,y,font,color,width){g.save();g.shadowColor="rgba(252,248,237,.95)";g.shadowBlur=9;g.textAlign="center";g.fillStyle=color;g.font=font;g.fillText(text,x,y,width);g.restore();}
-    const sl=Math.min(90/logo.width,100/logo.height);
-    g.save();g.shadowColor="rgba(252,248,237,.95)";g.shadowBlur=12;g.drawImage(logo,x-logo.width*sl/2,96,logo.width*sl,logo.height*sl);g.drawImage(logo,x-logo.width*sl/2,96,logo.width*sl,logo.height*sl);g.restore();
-    put("COLEGIO MARINA DE CHILE",236,"26px Georgia",ink,560);
-    put("C O N C E P C I Ó N",268,"15px Arial",ink,360);
-    const title=meta.type || "Ceremonia";const lines=[];let row="";g.font="54px Georgia";
+    function panel(y,h){if(!alpha) return;g.save();g.fillStyle=panelC;g.beginPath();g.roundRect(56,y,768,h,26);g.fill();g.restore();}
+    function put(text,y,font,color,width){g.save();g.shadowColor=glowC;g.shadowBlur=vel ? 0 : 9;g.textAlign="center";g.fillStyle=color;g.font=font;g.fillText(text,x,y,width);g.restore();}
+    const title=meta.type || "Ceremonia",lines=[];let row="";g.font="54px Georgia";
     for(const word of title.split(/\s+/)){const next=row ? row+" "+word : word;if(row && g.measureText(next).width>680){lines.push(row);row=word;}else row=next;}
-    lines.push(row);const size=Math.min(54,Math.floor(190/lines.length));
-    lines.forEach((tx,i)=>put(tx,430+(i-(lines.length-1)/2)*(size+10),size+"px Georgia",ink,700));
-    g.save();g.fillStyle=gold;g.fillRect(x-125,742,250,2);g.restore();
-    put(fechaLarga(meta.day),805,"34px Georgia",ink,700);
-    put(meta.time ? meta.time+" horas" : "Hora por definir",852,"25px Georgia",ink,600);
-    put(meta.place || "Lugar por definir",899,"24px Georgia",ink,640);
+    lines.push(row);const size=Math.min(54,Math.floor(190/lines.length)),lh=size+10,first=430-(lines.length-1)*lh/2,last=first+(lines.length-1)*lh;
+    const preN=PRE ? extraWrap(g,PRE,27,600).length : 0,postN=POST ? extraWrap(g,POST,27,600).length : 0;
+    const top=preN ? first-size-8-(preN-1)*36-34 : first-size-26,bot=postN ? last+52+(postN-1)*36+26 : last+30;
+    panel(64,236); panel(Math.max(70,top),bot-Math.max(70,top)); panel(712,322);
+    const sl=Math.min(90/logo.width,100/logo.height);
+    g.save();g.shadowColor=glowC;g.shadowBlur=vel ? 0 : 12;g.drawImage(logo,x-logo.width*sl/2,96,logo.width*sl,logo.height*sl);g.restore();
+    put("COLEGIO MARINA DE CHILE",236,"26px Georgia",inkC,560);
+    put("C O N C E P C I Ó N",268,"15px Arial",inkC,360);
+    lines.forEach((tx,i)=>put(tx,first+i*lh,size+"px Georgia",inkC,700));
+    const eo={color:inkC,glowColor:glowC,width:600};
+    if(PRE) extraDraw(g,PRE,x,first-size-8,"above",eo);
+    if(POST) extraDraw(g,POST,x,last+52,"below",eo);
+    g.save();g.fillStyle=goldC;g.fillRect(x-125,742,250,2);g.restore();
+    put(fechaLarga(meta.day),805,"34px Georgia",inkC,700);
+    put(meta.time ? meta.time+" horas" : "Hora por definir",852,"25px Georgia",inkC,600);
+    put(meta.place || "Lugar por definir",899,"24px Georgia",inkC,640);
     const who=ticket?.invitado || ticket?.estudiante || ticket?.nombre || (meta.qr===false ? "" : "Familia del estudiante");
-    if(who) put(who,985,"italic 31px Georgia",ink,600);
-    put(ticket?.codigo ? tagline : "Vista previa",1021,"19px Arial",ink,520);
+    if(who) put(who,985,"italic 31px Georgia",inkC,600);
+    put(ticket?.codigo ? tagline : "Vista previa",1021,"19px Arial",inkC,520);
     if(general){
-      badge(x,1038,260);
+      badge(x,1042,280);
     }else if(qrText){
       const qr=qrcode(0,"M");qr.addData(qrText);qr.make();
       const n=qr.getModuleCount(),m=Math.max(1,Math.floor(148/(n+8))),w=(n+8)*m,left=Math.round(x-w/2);
@@ -152,6 +179,7 @@ window.cargaFuentes = async est => {
       label("Ceremonia de",305,32,ink);
       g.textAlign="center";g.fillStyle="#174c65";g.font="italic 94px Georgia";g.fillText("Transición",440,404);
       label("8° BÁSICO",461,32,ink);
+      extraDraw(g,PRE,440,268,"above",{width:640});extraDraw(g,POST,440,508,"below",{width:640});
     } else {
       const words=title.split(/\s+/),lines=[];let row="";
       g.font="54px Georgia";
@@ -162,6 +190,7 @@ window.cargaFuentes = async est => {
       lines.push(row);
       const size=Math.min(54,Math.floor(145/lines.length));
       lines.forEach((text,i)=>label(text,366+(i-(lines.length-1)/2)*(size+8),size,ink));
+      extraDraw(g,PRE,440,366-(lines.length-1)/2*(size+8)-size-8,"above",{width:640});extraDraw(g,POST,440,366+(lines.length-1)/2*(size+8)+52,"below",{width:640});
     }
     const h=344,w=h*scene.width/scene.height;
     g.save();g.globalCompositeOperation="multiply";g.drawImage(scene,(880-w)/2,475,w,h);g.restore();
@@ -216,17 +245,20 @@ function drawCompassInvitation(g,meta,ticket,logo){
   g.font="18px Arial";g.fillText("Concepción",317,144);
   const title=meta.type || "Ceremonia de transición de 8° básico";
   if(/transici[oó]n/i.test(title) && /8[º°]|octavo/i.test(title)){
+    extraDraw(g,meta.pre,92,305,"above",{align:"left",width:690,color:navy});
     text("CEREMONIA DE",349,"600 25px Arial",teal);
     text("Transición",475,"104px Georgia",navy);
     text("Octavo básico",550,"italic 55px Georgia",teal);
+    extraDraw(g,meta.post,92,602,"below",{align:"left",width:690,color:navy});
   }else{
     g.font="62px Georgia";let row="",lines=[];
     for(const word of title.split(/\s+/)){const next=row ? row+" "+word : word;
       if(row && g.measureText(next).width>690){lines.push(row);row=word;}else row=next;}
     lines.push(row);const size=Math.min(62,Math.floor(218/lines.length));
     lines.forEach((t,i)=>text(t,368+i*(size+6),size+"px Georgia",navy));
+    extraDraw(g,meta.pre,92,368-size-12,"above",{align:"left",width:690,color:navy});extraDraw(g,meta.post,92,368+(lines.length-1)*(size+6)+52,"below",{align:"left",width:690,color:navy});
   }
-  g.fillStyle=gold;g.fillRect(92,620,76,4);
+  g.fillStyle=gold;g.fillRect(92,String(meta.post||"").trim() ? 676 : 620,76,4);
   const day=fechaLarga(meta.day);
   text(day.charAt(0).toUpperCase()+day.slice(1),706,"38px Georgia",navy);
   text(meta.time ? meta.time+" horas" : "Hora por definir",759,"28px Arial",navy);

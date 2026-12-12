@@ -32,10 +32,12 @@ function preview() {
   el("pDate").textContent = [date,el("time").value].filter(Boolean).join(" · ");
   el("pPlace").textContent = el("place").value;
   const version=++previewVersion;
-  ceremonyCard({...Object.fromEntries(["type","day","time","place"].map(k=>[k,el(k).value])),...qrOpts(),font:el("fontSel").value},model,null,"").then(c=>{
+  ceremonyCard({...Object.fromEntries(["type","day","time","place"].map(k=>[k,el(k).value])),...qrOpts(),font:el("fontSel").value,...txtOpts()},model,null,"").then(c=>{
     if(version===previewVersion) el("artPreview").replaceChildren(c);
   }).catch(()=>{if(version===previewVersion) el("artPreview").textContent="No se pudo mostrar la vista previa.";});
 }
+const txtOpts = () => ({pre:el("pre").value.trim(), post:el("post").value.trim(), vel:el("vel").value, tinta:el("tinta").value});
+for (const k of ["pre","post","vel","tinta"]) el(k).addEventListener("input", () => preview());
 const qrOpts = () => ({qr:el("qr").checked, max:Math.max(1,Math.min(20,parseInt(el("max").value,10)||2))});
 function syncQr() { el("generalBox").hidden = el("qr").checked; }
 function report() {
@@ -67,7 +69,7 @@ async function openEvent(id) {
   el("fullPanel").textContent="Abrir panel completo · "+(meta?.type || "");
   el("modelTools").hidden=!meta || !admin;
   for (const k of ["type","day","time","place"]) el(k).value = meta?.[k] || (k==="type" ? defaultType : "");
-  el("fontSel").value = meta?.font || ""; pintaFuentes(); el("delEvent").hidden = !meta || !admin;
+  el("fontSel").value = meta?.font || ""; el("pre").value = meta?.pre || ""; el("post").value = meta?.post || ""; el("vel").value = String(meta?.vel ?? 2); el("tinta").value = meta?.tinta || ""; pintaFuentes(); el("delEvent").hidden = !meta || !admin;
   el("qr").checked = meta ? meta.qr !== false : true; el("max").value = meta?.max || 2; syncQr();
   el("events").value = id || "";
   el("editor").hidden = !admin; el("issue").hidden = el("report").hidden = true;
@@ -104,7 +106,7 @@ function buildGallery() {
   for (const e of sorted) {
     const past = e.day < today, when = fechaLarga(e.day);
     card("index.html?evento=" + encodeURIComponent(e.id), coverOf(e), e.type, when + (e.time ? " · " + e.time + " h" : ""), e.place,
-      e.day === today ? "Hoy" : past ? "Realizada" : "Próxima", e.day === today ? "hoy" : past ? "" : "prox", past, e.id, e.qr === false ? "Invitación general · hasta " + (e.max || 2) + " personas" : "");
+      e.day === today ? "Hoy" : past ? "Realizada" : "Próxima", e.day === today ? "hoy" : past ? "" : "prox", past, e.id, e.qr === false ? "Invitación general · para " + (e.max || 2) + " personas" : "");
   }
   card("index.html?evento=original", "portada-licenciatura.jpg", "Licenciatura 2026", "Ceremonia original", "Control de ingreso de la licenciatura", "Original", "", false, undefined);
   if (admin) {
@@ -130,7 +132,7 @@ el("create").onclick = ()=>run(()=>openEvent(""));
 el("events").onchange = ()=>run(()=>openEvent(el("events").value));
 el("editor").oninput = () => { syncQr(); preview(); };
 el("editor").onsubmit = e => { e.preventDefault(); run(async()=>{
-  await api("event_save",{id:selected,create:!events.some(e=>e.id===selected),...Object.fromEntries(["type","day","time","place"].map(k=>[k,el(k).value])),...qrOpts(),font:el("fontSel").value});
+  await api("event_save",{id:selected,create:!events.some(e=>e.id===selected),...Object.fromEntries(["type","day","time","place"].map(k=>[k,el(k).value])),...qrOpts(),font:el("fontSel").value,...txtOpts()});
   await load(selected); return "Ceremonia guardada.";
 }); };
 el("issue").oninput = ()=>{ batch = fresh(); };
