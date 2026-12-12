@@ -32,7 +32,7 @@ function preview() {
   el("pDate").textContent = [date,el("time").value].filter(Boolean).join(" · ");
   el("pPlace").textContent = el("place").value;
   const version=++previewVersion;
-  ceremonyCard({...Object.fromEntries(["type","day","time","place"].map(k=>[k,el(k).value])),...qrOpts()},model,null,"").then(c=>{
+  ceremonyCard({...Object.fromEntries(["type","day","time","place"].map(k=>[k,el(k).value])),...qrOpts(),font:el("fontSel").value},model,null,"").then(c=>{
     if(version===previewVersion) el("artPreview").replaceChildren(c);
   }).catch(()=>{if(version===previewVersion) el("artPreview").textContent="No se pudo mostrar la vista previa.";});
 }
@@ -67,6 +67,7 @@ async function openEvent(id) {
   el("fullPanel").textContent="Abrir panel completo · "+(meta?.type || "");
   el("modelTools").hidden=!meta || !admin;
   for (const k of ["type","day","time","place"]) el(k).value = meta?.[k] || (k==="type" ? defaultType : "");
+  el("fontSel").value = meta?.font || ""; pintaFuentes(); el("delEvent").hidden = !meta || !admin;
   el("qr").checked = meta ? meta.qr !== false : true; el("max").value = meta?.max || 2; syncQr();
   el("events").value = id || "";
   el("editor").hidden = !admin; el("issue").hidden = el("report").hidden = true;
@@ -129,7 +130,7 @@ el("create").onclick = ()=>run(()=>openEvent(""));
 el("events").onchange = ()=>run(()=>openEvent(el("events").value));
 el("editor").oninput = () => { syncQr(); preview(); };
 el("editor").onsubmit = e => { e.preventDefault(); run(async()=>{
-  await api("event_save",{id:selected,create:!events.some(e=>e.id===selected),...Object.fromEntries(["type","day","time","place"].map(k=>[k,el(k).value])),...qrOpts()});
+  await api("event_save",{id:selected,create:!events.some(e=>e.id===selected),...Object.fromEntries(["type","day","time","place"].map(k=>[k,el(k).value])),...qrOpts(),font:el("fontSel").value});
   await load(selected); return "Ceremonia guardada.";
 }); };
 el("issue").oninput = ()=>{ batch = fresh(); };
@@ -226,11 +227,42 @@ async function procImagen(file, maxW, maxH, q) {
   const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(image, 0, 0, c.width, c.height); image.close();
   return c.toDataURL("image/jpeg", q);
 }
-el("libAdd").onclick = () => run(async () => {
-  const file = el("libFile").files[0], nombre = el("libNombre").value.trim();
-  if (!nombre) throw Error("Escribe un nombre para el modelo."); if (!file) throw Error("Elige un archivo PNG o JPG.");
-  if (!["image/jpeg", "image/png"].includes(file.type)) throw Error("Selecciona una imagen PNG o JPG.");
-  const image = await procImagen(file, 1200, 1500, .78); if (image.length > 1000000) throw Error("La imagen es demasiado pesada. Prueba una versión de menor resolución.");
-  await api("modelo_add", { nombre, image, thumb: await procImagen(file, 240, 320, .7) });
-  el("libNombre").value = ""; el("libFile").value = ""; await libLoad(); return "✔ Modelo subido. Ya puedes elegirlo en cualquier ceremonia.";
-});
+const nombreDe = f => f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "Modelo";
+async function subirModelos(files) {
+  const list = [...files].filter(f => ["image/jpeg", "image/png"].includes(f.type));
+  if (!list.length) { el("status").textContent = "Elige imágenes PNG o JPG."; return; }
+  run(async () => {
+    let ok = 0; const fallos = [];
+    for (const [i, f] of list.entries()) {
+      el("libProg").textContent = `Subiendo ${i + 1} de ${list.length}: ${f.name}…`;
+      try {
+        const image = await procImagen(f, 1200, 1500, .78); if (image.length > 1000000) throw Error("demasiado pesada");
+        await api("modelo_add", { nombre: nombreDe(f), image, thumb: await procImagen(f, 240, 320, .7) }); ok++;
+      } catch (e) { fallos.push(f.name + " (" + e.message + ")"); if (/12 modelos/.test(e.message)) break; }
+    }
+    el("libFile").value = ""; el("libProg").textContent = ""; await libLoad();
+    return `✔ ${ok} modelo${ok === 1 ? "" : "s"} subido${ok === 1 ? "" : "s"}.` + (fallos.length ? " No se pudieron subir: " + fallos.join("; ") : "");
+  });
+}
+el("libFile").onchange = () => subirModelos(el("libFile").files);
+for (const ev of ["dragenter", "dragover"]) el("libDrop").addEventListener(ev, e => { e.preventDefault(); el("libDrop").classList.add("over"); });
+for (const ev of ["dragleave", "drop"]) el("libDrop").addEventListener(ev, e => { e.preventDefault(); el("libDrop").classList.remove("over"); });
+el("libDrop").addEventListener("drop", e => subirModelos(e.dataTransfer.files));
+/* ───────── Estilo de letra y eliminar ceremonia ───────── */
+function pintaFuentes() {
+  const sel = el("fontSel").value;
+  el("fontGrid").replaceChildren(...Object.entries(window.ESTILOS_LETRA).map(([k, e]) => {
+    const d = document.createElement("div"); d.className = "fontOpt" + ((sel || "clasico") === k ? " on" : ""); d.tabIndex = 0; d.setAttribute("role", "button");
+    const b = document.createElement("b"); b.textContent = "Ceremonia 2026"; b.style.fontFamily = e.body; const s = document.createElement("b"); s.textContent = "Transición"; s.style.fontFamily = e.script; s.style.fontSize = "1.5rem";
+    const i = document.createElement("i"); i.textContent = e.nombre; d.append(s, b, i);
+    d.onclick = d.onkeydown = ev => { if (ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ") return; ev.preventDefault(); el("fontSel").value = k === "clasico" ? "" : k; pintaFuentes(); preview(); };
+    return d;
+  }));
+}
+el("delEvent").onclick = () => {
+  const m = events.find(e => e.id === selected); if (!m) return;
+  const t = prompt("Vas a ELIMINAR la ceremonia «" + m.type + "» con todas sus invitaciones y registros de ingreso. Esto no se puede deshacer.\n\nEscribe ELIMINAR para confirmar:");
+  if (t !== "ELIMINAR") { el("status").textContent = "No se eliminó nada."; return; }
+  run(async () => { await api("event_delete", { id: selected, confirm: "ELIMINAR" }); await load(); return "Ceremonia eliminada."; });
+};
+pintaFuentes();

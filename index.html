@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Transición 2026">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Dancing+Script:wght@600&family=Great+Vibes&family=Libre+Baskerville:ital@0;1&family=Lora:ital@0;1&family=Montserrat:ital,wght@0,400;1,400&family=Parisienne&family=Pinyon+Script&family=Playfair+Display:ital@0;1&display=swap"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Ceremonias · Colegio Marina de Chile</title>
@@ -755,7 +755,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <div id="ov" role="alert"></div>
 <button id="ovX" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 
-<script src="config.js?v=20261212i"></script><script defer src="insignia.js?v=20261212i"></script><script src="modelo.js?v=20261212i"></script>
+<script src="config.js?v=20261212m"></script><script defer src="insignia.js?v=20261212m"></script><script src="modelo.js?v=20261212m"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -2880,11 +2880,13 @@ let _envBg = {};
 function envArtSrc() { const m = panelImage || "coleccion:costa"; return m === "coleccion:hortensias" ? "hortensias-8.png" : /^data:image\//.test(m) ? m : (m === "coleccion:brujula" || m === "coleccion:velero") ? "" : "costa-8.png"; }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 const ENV_PAN = (W, H, k) => { const pw = W * .40 * k, ph = H * .31 * k; return { pw, ph, px: W * k - pw - 10 * k, py: H * k - ph - 9 * k }; };
-const ENV_SERIF = "Georgia, 'Times New Roman', serif", ENV_NAVY = "#172e48", ENV_GOLD = "#b8934f";
+let ENV_SERIF = "Georgia, 'Times New Roman', serif"; const ENV_NAVY = "#172e48", ENV_GOLD = "#b8934f";
 function envGlow(g, k, on, blur) { g.shadowColor = on ? "rgba(255,252,240,.95)" : "transparent"; g.shadowBlur = on ? (blur || 4) * k : 0; }
+async function envFuente() { if (window.estiloLetra) { const e = estiloLetra(panelMeta); await cargaFuentes(e); ENV_SERIF = e.body; } }
 async function envBase(W, H, style, cara) {
+  await envFuente();
   const evTxt = panelMeta ? [panelMeta.type, panelMeta.day, panelMeta.time, panelMeta.place].join("|") : "";
-  const key = [W, H, style, cara, (window.INSIGNIA_INV || "").length, panelImage ? panelImage.slice(0, 40) : "", evTxt].join("~"); if (_envBg[key]) return _envBg[key];
+  const key = [W, H, style, cara, panelMeta && panelMeta.font, (window.INSIGNIA_INV || "").length, panelImage ? panelImage.slice(0, 40) : "", evTxt].join("~"); if (_envBg[key]) return _envBg[key];
   const k = ENV_K, c = document.createElement("canvas"); c.width = W * k; c.height = H * k; const g = c.getContext("2d");
   g.fillStyle = "#fcf8ed"; g.fillRect(0, 0, c.width, c.height);
   const src = style === "art" ? envArtSrc() : "";
@@ -2927,6 +2929,7 @@ async function envBase(W, H, style, cara) {
 }
 function envWrap(g, text, maxW) { const w = String(text).split(/\s+/), l = []; let row = ""; for (const x of w) { const n = row ? row + " " + x : x; if (row && g.measureText(n).width > maxW) { l.push(row); row = x; } else row = n; } if (row) l.push(row); return l; }
 async function envPagina(W, H, style, al, cara) {
+  await envFuente();
   const bg = await envBase(W, H, style, cara || "front"); if (cara === "back") return bg;
   const k = ENV_K, c = document.createElement("canvas"); c.width = bg.width; c.height = bg.height; const g = c.getContext("2d"); g.drawImage(bg, 0, 0);
   const { px, py, pw, ph } = ENV_PAN(W, H, k);
