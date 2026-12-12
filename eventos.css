@@ -19,3 +19,5 @@
 #backGallery{margin-bottom:18px}
 @media(max-width:560px){.gallery{grid-template-columns:1fr}.evCard h2{font-size:23px}}
 .chk{display:flex;align-items:center;gap:8px;font-weight:600;margin:10px 0}.chk input{width:auto}.evCard .note{display:inline-block;margin:6px 0 0;padding:3px 10px;border-radius:99px;background:rgba(224,178,76,.95);color:#132d4b;font-size:.78rem;font-weight:700}
+
+header img{width:58px;height:64px;padding:5px;background:#fff;border-radius:50%;border:2px solid #e0b24c;object-fit:contain;flex:none}.hnav{margin-left:auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.hnav a{margin-left:0;font-size:.92rem}.heroLogo{display:block;width:104px;height:116px;object-fit:contain;background:#fff;border-radius:50%;padding:10px;border:3px solid #e0b24c;box-shadow:0 10px 26px rgba(19,45,75,.25);margin:0 0 14px}

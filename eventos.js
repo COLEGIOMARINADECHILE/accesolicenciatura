@@ -80,7 +80,7 @@ async function openEvent(id) {
 }
 const coverOf = e => /licenciatura/i.test(e.type) ? "portada-licenciatura.jpg" : /transici|8[º°]|octavo/i.test(e.type) ? "portada-transicion.jpg" : "portada-general.jpg";
 function showManage(on) {   // «manage» (editar / crear ceremonias) solo existe para el administrador
-  on = on && admin; el("manage").hidden = !on; el("gallery").hidden = on; el("hero").hidden = on;
+  on = on && admin; if (on && !(history.state && history.state.manage)) history.pushState({manage:1},""); el("manage").hidden = !on; el("gallery").hidden = on; el("hero").hidden = on;
   if (!on) stopCamera();
 }
 function buildGallery() {
@@ -122,7 +122,9 @@ async function load(preferred) {
   buildGallery();
   if (preferred && admin) { await openEvent(preferred); showManage(true); } else showManage(false);
 }
-el("backGallery").onclick = () => run(async () => { showManage(false); await load(); });el("login").onsubmit = e => { e.preventDefault(); pin = el("pin").value; run(()=>load()); };
+el("backGallery").onclick = () => { if (history.state && history.state.manage) history.back(); else run(async () => { showManage(false); await load(); }); };
+window.addEventListener("popstate", () => { if (!(history.state && history.state.manage) && !el("manage").hidden) run(async () => { showManage(false); await load(); }); });
+el("logout").onclick = () => { localStorage.removeItem("ceremonias.pin"); };el("login").onsubmit = e => { e.preventDefault(); pin = el("pin").value; run(()=>load()); };
 el("create").onclick = ()=>run(()=>openEvent(""));
 el("events").onchange = ()=>run(()=>openEvent(el("events").value));
 el("editor").oninput = () => { syncQr(); preview(); };
