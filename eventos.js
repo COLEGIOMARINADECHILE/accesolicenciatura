@@ -69,7 +69,7 @@ async function openEvent(id) {
   el("fullPanel").textContent="Abrir panel completo · "+(meta?.type || "");
   el("modelTools").hidden=!meta || !admin;
   for (const k of ["type","day","time","place"]) el(k).value = meta?.[k] || (k==="type" ? defaultType : "");
-  el("fontSel").value = meta?.font || ""; el("pre").value = meta?.pre || ""; el("post").value = meta?.post || ""; el("vel").value = String(meta?.vel ?? 2); el("tinta").value = meta?.tinta || ""; pintaFuentes(); el("delEvent").hidden = !meta || !admin;
+  el("fontSel").value = meta?.font || ""; el("pre").value = meta?.pre || ""; el("post").value = meta?.post || ""; el("vel").value = String(meta?.vel ?? 2); el("tinta").value = meta?.tinta || ""; pintaSugerencias(); pintaFuentes(); el("delEvent").hidden = !meta || !admin;
   el("qr").checked = meta ? meta.qr !== false : true; el("max").value = meta?.max || 2; syncQr();
   el("events").value = id || "";
   el("editor").hidden = !admin; el("issue").hidden = el("report").hidden = true;
@@ -268,3 +268,27 @@ el("delEvent").onclick = () => {
   run(async () => { await api("event_delete", { id: selected, confirm: "ELIMINAR" }); await load(); return "Ceremonia eliminada."; });
 };
 pintaFuentes();
+
+/* ───────── Sugerencias de textos formales según el tipo de ceremonia ───────── */
+const SUGERENCIAS = [
+  { re: /licenciatura|graduaci[oó]n|titulaci[oó]n|egreso/i, pre: ["La Dirección y la comunidad educativa del Colegio Marina de Chile tienen el honor de invitar a usted y su familia {a}", "Con profunda alegría invitamos a usted y a su familia {a}", "Tenemos el agrado de invitar a usted y a su familia {a}"], post: ["Será un honor contar con su presencia para celebrar este importante logro", "Esperamos acompañarlos en este momento tan significativo", "Su presencia hará más especial esta celebración"] },
+  { re: /transici[oó]n|8[º°]|octavo|enseñanza media|ense[ñn]anza media/i, pre: ["Con gran alegría invitamos a usted y a su familia {a}", "El Colegio Marina de Chile invita cordialmente a la familia {a}", "Tenemos el agrado de invitar a usted y a su familia {a}"], post: ["Celebremos juntos el paso a la enseñanza media", "Los esperamos para compartir este importante paso", "Será un honor contar con su presencia"] },
+  { re: /premiaci[oó]n|reconocimiento|distinci[oó]n|excelencia/i, pre: ["Tenemos el honor de invitar a usted y a su familia {a}", "El Colegio Marina de Chile invita cordialmente a la comunidad {a}", "Con orgullo invitamos a usted y su familia {a}"], post: ["Reconoceremos el esfuerzo y la dedicación de nuestros estudiantes", "Su presencia enaltecerá esta jornada", "Será un honor contar con su compañía"] },
+  { re: /aniversario|cumplea[ñn]os|a[ñn]os del colegio/i, pre: ["El Colegio Marina de Chile se complace en invitar a la comunidad {a}", "Con especial cariño invitamos a la familia marinista {a}"], post: ["Celebremos juntos nuestra historia y nuestro futuro", "Será un honor compartir este día con ustedes"] },
+  { re: /navidad|fin de a[ñn]o|clausura|cierre/i, pre: ["Con alegría invitamos a usted y a su familia {a}", "El Colegio Marina de Chile invita cordialmente a la comunidad {a}"], post: ["Compartamos juntos el cierre de este año escolar", "Los esperamos para celebrar un año de aprendizajes"] },
+  { re: /acto|c[ií]vico|conmemoraci[oó]n|d[ií]a de|semana/i, pre: ["El Colegio Marina de Chile invita cordialmente a la comunidad educativa {a}", "Tenemos el agrado de invitar a usted y su familia {a}"], post: ["Su presencia es muy importante para nosotros", "Los esperamos con mucho gusto"] },
+  { re: /.*/, pre: ["Invitamos cordialmente a la familia {a}", "Tenemos el agrado de invitar a usted y a su familia {a}", "El Colegio Marina de Chile invita a la comunidad {a}"], post: ["Esperamos contar con su presencia", "Será un honor contar con ustedes", "Celebremos juntos este momento"] }
+];
+const MASCULINOS = /^\s*(acto|aniversario|encuentro|festival|evento|campeonato|desfile|concierto|taller|d[ií]a|paseo|torneo)\b/i;
+function pintaSugerencias() {
+  const tipo = el("type").value || "", conj = SUGERENCIAS.find(s => s.re.test(tipo)), art = MASCULINOS.test(tipo) ? "al" : "a la";
+  for (const [campo, lista] of [["pre", conj.pre], ["post", conj.post]]) {
+    const box = el(campo + "Chips"), nodos = lista.map(t => {
+      const txt = t.replace("{a}", art), b = document.createElement("button"); b.type = "button"; b.textContent = txt;
+      b.onclick = () => { el(campo).value = txt; el(campo).dispatchEvent(new Event("input")); el(campo).focus(); }; return b;
+    });
+    const c = document.createElement("button"); c.type = "button"; c.className = "clr"; c.textContent = "Quitar texto";
+    c.onclick = () => { el(campo).value = ""; el(campo).dispatchEvent(new Event("input")); }; box.replaceChildren(...nodos, c);
+  }
+}
+el("type").addEventListener("input", pintaSugerencias); pintaSugerencias();
