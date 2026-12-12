@@ -255,7 +255,7 @@ function pintaFuentes() {
   const sel = el("fontSel").value;
   el("fontGrid").replaceChildren(...Object.entries(window.ESTILOS_LETRA).map(([k, e]) => {
     const d = document.createElement("div"); d.className = "fontOpt" + ((sel || "clasico") === k ? " on" : ""); d.tabIndex = 0; d.setAttribute("role", "button");
-    const b = document.createElement("b"); b.textContent = "Ceremonia 2026"; b.style.fontFamily = e.body; const s = document.createElement("b"); s.textContent = "Transición"; s.style.fontFamily = e.script; s.style.fontSize = "1.5rem";
+    const b = document.createElement("b"); b.textContent = "Ceremonia 2026"; b.style.fontFamily = e.head || e.body; const s = document.createElement("b"); s.textContent = "Transición"; s.style.fontFamily = e.script; s.style.fontSize = "1.5rem";
     const i = document.createElement("i"); i.textContent = e.nombre; d.append(s, b, i);
     d.onclick = d.onkeydown = ev => { if (ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ") return; ev.preventDefault(); el("fontSel").value = k === "clasico" ? "" : k; pintaFuentes(); preview(); };
     return d;
