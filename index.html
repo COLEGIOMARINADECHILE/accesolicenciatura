@@ -2372,12 +2372,20 @@ let lastVis = [];
 /** Varias personas: "Ana, Luis y Pedro" → mismas en todos los correos. */
 function listaPersonas(txt) { return String(txt || "").split(/[,;\n]| y (?=[A-ZÁÉÍÓÚÑ])/).map(s => s.trim()).filter(Boolean); }
 function personasTexto(txt) { const p = listaPersonas(txt); return p.length > 1 ? p.slice(0, -1).join(", ") + " y " + p[p.length - 1] : (p[0] || ""); }
+async function chequeaNombres() {   // avisa si quedan nombres con los apellidos primero (como vienen del SIGE)
+  if (!panelMeta || !isAdmin()) return; const b = $("#aluNombres"); b.hidden = false;
+  try {
+    const pv = await apiPost("grad_nombres", { preview: true });
+    if (pv.pendientes) { b.textContent = "Ordenar nombres: nombres primero (" + pv.pendientes + " pendientes)"; b.classList.remove("sec"); b.style.outline = "3px solid #e0b24c"; }
+    else { b.textContent = "Nombres ya ordenados ✔"; b.classList.add("sec"); b.style.outline = ""; }
+  } catch (e) { b.textContent = "⚠ Falta actualizar Apps Script para ordenar nombres"; }
+}
 async function loadAlu() {
   if (!isAdmin()) return;
   try {
     let r = await api("grad_list");
     if (!r.graduados.length && [...state.inv.values()].some(x => !x.t)) { $("#aluMsg").textContent = "Preparando la lista de alumnos desde los alumnos del colegio…"; await api("grad_crear"); await loadCheck(); r = await api("grad_list"); }
-    gradData = r.graduados;
+    gradData = r.graduados; chequeaNombres();
     if (r.cfg) { state.hi = r.cfg.hi || ""; $("#aluHora").value = r.cfg.hi || ""; if (r.cfg.personas) $("#aluPersona").value = r.cfg.personas; }
     renderAlu();
   } catch (e) { if (!onAuthFail(e)) $("#aluMsg").textContent = "✖ " + e.message + (/desconoc|Unknown|acci/i.test(e.message) ? " — Falta actualizar Code.gs en Apps Script y publicar una nueva versión." : ""); }
