@@ -582,7 +582,9 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
         <select id="envStyle"><option value="art">Con la acuarela de la invitación</option><option value="plain">Sencillo (ahorra tinta, imprime mejor en casa)</option></select>
         <label>Curso</label>
         <select id="envCurso"><option value="*">Todos los cursos</option></select>
-        <img id="envPrev" alt="Vista previa del sobre" style="width:100%;margin-top:10px;border-radius:10px;border:1px solid var(--line)" hidden>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="envRev" checked style="width:auto"> Incluir el reverso del sobre (impresión a doble cara)</label>
+        <img id="envPrev" alt="Vista previa del frente" style="width:100%;margin-top:10px;border-radius:10px;border:1px solid var(--line)" hidden>
+        <img id="envPrev2" alt="Vista previa del reverso" style="width:100%;margin-top:6px;border-radius:10px;border:1px solid var(--line)" hidden>
         <div class="row" style="margin-top:8px"><button class="sm sec" id="envVer">Ver muestra</button><button class="sm" id="envPdf">Descargar el curso elegido</button><button class="sm" id="envPdfAll">Descargar TODOS los sobres juntos</button></div>
         <p class="muted" id="envMsg" style="margin:8px 0 0"></p>
         <details style="margin-top:8px"><summary>Cómo imprimirlos bien</summary><ul class="muted" style="margin:6px 0 0 18px;padding:0">
@@ -733,7 +735,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <div id="ov" role="alert"></div>
 <button id="ovX" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 
-<script src="config.js?v=20261212e"></script><script src="modelo.js?v=20261212e"></script>
+<script src="config.js?v=20261212g"></script><script src="modelo.js?v=20261212g"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -2792,45 +2794,65 @@ const ENV_K = 7;   // píxeles por milímetro del sobre
 let _envBg = {};
 function envArtSrc() { const m = panelImage || "coleccion:costa"; return m === "coleccion:hortensias" ? "hortensias-8.png" : /^data:image\//.test(m) ? m : (m === "coleccion:brujula" || m === "coleccion:velero") ? "" : "costa-8.png"; }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
-async function envFondo(W, H, style) {
-  const key = [W, H, style, panelImage ? panelImage.slice(0, 40) : "", panelMeta ? panelMeta.type + panelMeta.day + panelMeta.time : ""].join("|"); if (_envBg[key]) return _envBg[key];
-  const k = ENV_K, c = document.createElement("canvas"); c.width = W * k; c.height = H * k; const g = c.getContext("2d"), serif = "Georgia, 'Times New Roman', serif", navy = "#172e48", gold = "#b59660";
+const ENV_PAN = (W, H, k) => { const pw = W * .40 * k, ph = H * .31 * k; return { pw, ph, px: W * k - pw - 10 * k, py: H * k - ph - 9 * k }; };
+const ENV_SERIF = "Georgia, 'Times New Roman', serif", ENV_NAVY = "#172e48", ENV_GOLD = "#b8934f";
+function envGlow(g, k, on, blur) { g.shadowColor = on ? "rgba(255,252,240,.95)" : "transparent"; g.shadowBlur = on ? (blur || 4) * k : 0; }
+async function envBase(W, H, style, cara) {
+  const evTxt = panelMeta ? [panelMeta.type, panelMeta.day, panelMeta.time, panelMeta.place].join("|") : "";
+  const key = [W, H, style, cara, panelImage ? panelImage.slice(0, 40) : "", evTxt].join("~"); if (_envBg[key]) return _envBg[key];
+  const k = ENV_K, c = document.createElement("canvas"); c.width = W * k; c.height = H * k; const g = c.getContext("2d");
   g.fillStyle = "#fcf8ed"; g.fillRect(0, 0, c.width, c.height);
   const src = style === "art" ? envArtSrc() : "";
-  if (src) { const art = await loadImg(src); if (art) { const sh = Math.min(art.height, art.width * H / W), sy = (art.height - sh) * 0.62; g.drawImage(art, 0, sy, art.width, sh, 0, 0, c.width, c.height); } }
+  if (src) { const art = await loadImg(src); if (art) { const sh = Math.min(art.height, art.width * H / W), sy = (art.height - sh) * (cara === "back" ? 0.35 : 0.62); g.drawImage(art, 0, sy, art.width, sh, 0, 0, c.width, c.height); } }
   else if (style === "art") { const gr = g.createLinearGradient(0, c.height * .7, 0, c.height); gr.addColorStop(0, "rgba(34,95,100,0)"); gr.addColorStop(1, "rgba(22,56,74,.9)"); g.fillStyle = gr; g.fillRect(0, c.height * .7, c.width, c.height * .3); }
-  const m = 8 * k;
-  if (style === "plain") { g.strokeStyle = gold; g.lineWidth = 1.6 * k / 3; rr(g, 4 * k, 4 * k, c.width - 8 * k, c.height - 8 * k, 3 * k); g.stroke(); }
-  // remitente (arriba a la izquierda)
-  const logo = await loadImg("logo.png"), sw = Math.min(c.width * .46, 78 * k), sh2 = Math.min(c.height * .24, 26 * k);
-  g.save(); g.fillStyle = "rgba(255,255,255,.88)"; rr(g, m, m, sw, sh2, 2.5 * k); g.fill(); g.restore();
-  if (logo) { const s = (sh2 - 4 * k) / logo.height; g.drawImage(logo, m + 2.5 * k, m + 2 * k, logo.width * s, logo.height * s); }
-  const tx = m + 2.5 * k + (logo ? logo.width * ((sh2 - 4 * k) / logo.height) : 0) + 3 * k;
-  g.fillStyle = navy; g.textAlign = "left"; g.font = `${Math.round(3.5 * k)}px ${serif}`; g.fillText("COLEGIO MARINA DE CHILE", tx, m + sh2 * .45, sw - (tx - m) - 2 * k);
-  g.font = `${Math.round(2.4 * k)}px Arial`; g.fillStyle = "#476d77"; g.fillText("C O N C E P C I Ó N", tx, m + sh2 * .72, sw - (tx - m) - 2 * k);
-  // panel del destinatario
-  const px = W * .30 * k, py = H * .34 * k, pw = W * .66 * k, ph = H * .54 * k;
-  g.save(); g.fillStyle = "rgba(255,255,255,.9)"; g.strokeStyle = gold; g.lineWidth = 1.2 * k / 3; rr(g, px, py, pw, ph, 3 * k); g.fill(); g.stroke(); g.restore();
-  g.textAlign = "center"; g.fillStyle = gold; g.font = `${Math.round(2.6 * k)}px Arial`; g.fillText("F A M I L I A   D E", px + pw / 2, py + ph * .17, pw - 8 * k);
-  g.fillStyle = gold; g.fillRect(px + pw * .3, py + ph * .79, pw * .4, Math.max(1, k * .25));
-  const ev = panelMeta ? [panelMeta.type, (window.fechaLarga ? fechaLarga(panelMeta.day) : panelMeta.day) + (panelMeta.time ? " · " + panelMeta.time + " h" : "")].join(" · ") : "";
-  g.fillStyle = navy; g.font = `italic ${Math.round(2.7 * k)}px ${serif}`; g.fillText(ev, px + pw / 2, py + ph * .92, pw - 8 * k);
+  // marco dorado fino
+  g.save(); g.strokeStyle = ENV_GOLD; g.globalAlpha = .85; g.lineWidth = .45 * k; rr(g, 4 * k, 4 * k, c.width - 8 * k, c.height - 8 * k, 2 * k); g.stroke(); g.restore();
+  const logo = await loadImg("logo.png"), glow = style === "art";
+  if (cara === "front") {
+    const m = 10 * k, lh = H * .27 * k; let lw = 0;
+    if (logo) { lw = logo.width * lh / logo.height; g.save(); envGlow(g, k, glow, 5); g.drawImage(logo, m, m, lw, lh); g.drawImage(logo, m, m, lw, lh); g.restore(); }
+    const tx = m + lw + 4 * k; g.textAlign = "left"; g.save(); envGlow(g, k, glow); g.fillStyle = ENV_NAVY;
+    g.font = `${Math.round(3.8 * k)}px ${ENV_SERIF}`; g.fillText("COLEGIO MARINA", tx, m + lh * .42); g.fillText("DE CHILE", tx, m + lh * .42 + 4.7 * k);
+    g.font = `${Math.round(2.4 * k)}px Arial`; g.fillStyle = "#2f5560"; g.fillText("C O N C E P C I Ó N", tx, m + lh * .42 + 10 * k); g.restore();
+    const { px, py, pw, ph } = ENV_PAN(W, H, k);
+    g.save(); g.fillStyle = "rgba(255,255,255,.9)"; g.strokeStyle = ENV_GOLD; g.lineWidth = .35 * k; rr(g, px, py, pw, ph, 2.5 * k); g.fill(); g.stroke(); g.restore();
+    g.textAlign = "center"; g.fillStyle = ENV_GOLD; g.font = `${Math.round(2 * k)}px Arial`; g.fillText("F A M I L I A   D E", px + pw / 2, py + ph * .2, pw - 6 * k);
+    g.fillRect(px + pw * .34, py + ph * .72, pw * .32, Math.max(1, k * .2));
+  } else {
+    const cx = c.width / 2;
+    // solapa
+    g.save(); g.beginPath(); g.moveTo(4 * k, 4 * k); g.lineTo(cx, H * .43 * k); g.lineTo(c.width - 4 * k, 4 * k); g.closePath();
+    g.fillStyle = "rgba(255,255,255,.30)"; g.fill(); g.strokeStyle = ENV_GOLD; g.globalAlpha = .9; g.lineWidth = .4 * k; g.stroke(); g.restore();
+    // sello con la insignia
+    const r = 11 * k, sy = H * .43 * k;
+    g.save(); g.fillStyle = "#fffdf6"; g.strokeStyle = ENV_GOLD; g.lineWidth = .6 * k; g.shadowColor = "rgba(20,40,60,.3)"; g.shadowBlur = 3 * k; g.beginPath(); g.arc(cx, sy, r, 0, 7); g.fill(); g.shadowBlur = 0; g.stroke();
+    g.lineWidth = .25 * k; g.beginPath(); g.arc(cx, sy, r - 1.5 * k, 0, 7); g.stroke(); g.restore();
+    if (logo) { const lh = r * 1.45, lw = logo.width * lh / logo.height; g.drawImage(logo, cx - lw / 2, sy - lh / 2, lw, lh); }
+    // texto del evento
+    g.save(); envGlow(g, k, glow, 5); g.textAlign = "center"; g.fillStyle = ENV_NAVY;
+    g.font = `italic ${Math.round(3.4 * k)}px ${ENV_SERIF}`; if (!/^ceremonia/i.test(panelMeta ? panelMeta.type : "")) g.fillText("Ceremonia de", cx, H * .66 * k);
+    let tipo = panelMeta ? panelMeta.type : "", fs = Math.round(6.2 * k); do { g.font = `${fs}px ${ENV_SERIF}`; fs -= 2; } while (g.measureText(tipo).width > c.width * .82 && fs > 12);
+    g.fillText(tipo, cx, H * .66 * k + 8 * k, c.width * .86);
+    const f = panelMeta ? (window.fechaLarga ? fechaLarga(panelMeta.day) : panelMeta.day) + (panelMeta.time ? " · " + panelMeta.time + " horas" : "") : "";
+    g.font = `${Math.round(3.5 * k)}px ${ENV_SERIF}`; g.fillText(f, cx, H * .66 * k + 15.5 * k, c.width * .86);
+    g.font = `${Math.round(2.9 * k)}px Arial`; g.fillStyle = "#2f5560"; g.fillText(panelMeta && panelMeta.place ? panelMeta.place : "Colegio Marina de Chile", cx, H * .66 * k + 21.5 * k, c.width * .86);
+    g.restore();
+  }
   return (_envBg[key] = c);
 }
 function envWrap(g, text, maxW) { const w = String(text).split(/\s+/), l = []; let row = ""; for (const x of w) { const n = row ? row + " " + x : x; if (row && g.measureText(n).width > maxW) { l.push(row); row = x; } else row = n; } if (row) l.push(row); return l; }
-async function envPagina(W, H, style, al) {
-  const bg = await envFondo(W, H, style), k = ENV_K, c = document.createElement("canvas"); c.width = bg.width; c.height = bg.height; const g = c.getContext("2d"); g.drawImage(bg, 0, 0);
-  const px = W * .30 * k, py = H * .34 * k, pw = W * .66 * k, ph = H * .54 * k, serif = "Georgia, 'Times New Roman', serif";
-  g.textAlign = "center"; g.fillStyle = "#172e48"; let size = Math.round(H * .092 * k), lines;
-  for (; size >= 12; size -= 2) { g.font = `italic ${size}px ${serif}`; lines = envWrap(g, al.nombre, pw - 10 * k); if (lines.length <= 2 && lines.every(l => g.measureText(l).width <= pw - 10 * k)) break; }
-  const cy = py + ph * .43, lh = size * 1.12, y0 = cy - ((lines.length - 1) * lh) / 2 + size * .3;
-  lines.forEach((l, i) => g.fillText(l, px + pw / 2, y0 + i * lh, pw - 10 * k));
-  g.font = `${Math.round(3.1 * k)}px Arial`; g.fillStyle = "#476d77";
-  g.fillText(al.curso || "", px + pw / 2, py + ph * .72, pw - 8 * k);
+async function envPagina(W, H, style, al, cara) {
+  const bg = await envBase(W, H, style, cara || "front"); if (cara === "back") return bg;
+  const k = ENV_K, c = document.createElement("canvas"); c.width = bg.width; c.height = bg.height; const g = c.getContext("2d"); g.drawImage(bg, 0, 0);
+  const { px, py, pw, ph } = ENV_PAN(W, H, k);
+  g.textAlign = "center"; g.fillStyle = ENV_NAVY; let size = Math.round(H * .056 * k), lines;
+  for (; size >= 12; size -= 2) { g.font = `italic ${size}px ${ENV_SERIF}`; lines = envWrap(g, al.nombre, pw - 8 * k); if (lines.length <= 2 && lines.every(l => g.measureText(l).width <= pw - 8 * k)) break; }
+  const lh = size * 1.12, y0 = py + ph * .47 - ((lines.length - 1) * lh) / 2 + size * .3;
+  lines.forEach((l, i) => g.fillText(l, px + pw / 2, y0 + i * lh, pw - 8 * k));
+  g.font = `${Math.round(2.5 * k)}px Arial`; g.fillStyle = "#476d77"; g.fillText(al.curso || "", px + pw / 2, py + ph * .88, pw - 6 * k);
   return c;
 }
-function envOpts() { const [w, h] = $("#envSize").value.split("x").map(Number); return { W: w, H: h, style: $("#envStyle").value }; }
-async function envDatos() {
+function envOpts() { const [w, h] = $("#envSize").value.split("x").map(Number); return { W: w, H: h, style: $("#envStyle").value, rev: $("#envRev").checked }; }async function envDatos() {
   const r = await apiPost("panel_family_list", {}); famData = r.alumnos; const cur = $("#envCurso").value || "*";
   const cursos = [...new Set(famData.map(a => a.curso))].sort((a, b) => a.localeCompare(b, "es"));
   $("#envCurso").innerHTML = `<option value="*">Todos los cursos</option>` + cursos.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(""); $("#envCurso").value = cursos.includes(cur) ? cur : "*";
@@ -2839,10 +2861,10 @@ async function envDatos() {
 async function envMuestra() {
   const msg = $("#envMsg"); msg.textContent = "Preparando muestra…";
   try { const l = await envDatos(), o = envOpts(), al = l[0] ? { nombre: l[0].nombre, curso: l[0].curso, cant: l[0].total } : { nombre: "Martina Samantha Alvares Durán", curso: "8° básico A", cant: 2 };
-    const c = await envPagina(o.W, o.H, o.style, al); $("#envPrev").src = c.toDataURL("image/jpeg", .85); $("#envPrev").hidden = false; msg.textContent = `${l.length} sobres con esta selección.`; }
+    const c = await envPagina(o.W, o.H, o.style, al); $("#envPrev").src = c.toDataURL("image/jpeg", .85); $("#envPrev").hidden = false; if (o.rev) { $("#envPrev2").src = (await envPagina(o.W, o.H, o.style, al, "back")).toDataURL("image/jpeg", .85); $("#envPrev2").hidden = false; } else $("#envPrev2").hidden = true; msg.textContent = `${l.length} sobres con esta selección.`; }
   catch (e) { if (!onAuthFail(e)) msg.textContent = "✖ " + e.message; }
 }
-$("#envVer").onclick = envMuestra; $("#envSize").onchange = $("#envStyle").onchange = $("#envCurso").onchange = () => { if (!$("#envPrev").hidden) envMuestra(); };
+$("#envVer").onclick = envMuestra; $("#envSize").onchange = $("#envStyle").onchange = $("#envRev").onchange = $("#envCurso").onchange = () => { if (!$("#envPrev").hidden) envMuestra(); };
 async function envGenerar(todos) {
   const msg = $("#envMsg"), b = $("#envPdf"), b2 = $("#envPdfAll"); b.disabled = b2.disabled = true; msg.textContent = "Preparando…";
   try {
@@ -2854,10 +2876,11 @@ async function envGenerar(todos) {
       if (i) doc.addPage([o.W, o.H], "landscape");
       const c = await envPagina(o.W, o.H, o.style, { nombre: l[i].nombre, curso: l[i].curso, cant: l[i].total });
       doc.addImage(c.toDataURL("image/jpeg", .85), "JPEG", 0, 0, o.W, o.H);
+      if (o.rev) { doc.addPage([o.W, o.H], "landscape"); doc.addImage((await envPagina(o.W, o.H, o.style, null, "back")).toDataURL("image/jpeg", .85), "JPEG", 0, 0, o.W, o.H); }
       if (i % 10 === 0) { msg.textContent = `Generando… ${i + 1} de ${l.length}`; await new Promise(r => setTimeout(r)); }
     }
     doc.save("Sobres_" + slug($("#envCurso").value === "*" ? "todos" : $("#envCurso").value) + "_" + o.W + "x" + o.H + "mm.pdf");
-    msg.textContent = `✔ PDF listo: ${l.length} sobres de ${o.H} × ${o.W} mm. Imprime al 100 %.`;
+    msg.textContent = `✔ PDF listo: ${l.length} sobres de ${o.H} × ${o.W} mm` + (o.rev ? " (frente y reverso alternados: imprime a doble cara, borde corto)" : "") + ". Imprime al 100 %.";
   } catch (e) { if (!onAuthFail(e)) msg.textContent = "✖ " + e.message; } finally { b.disabled = b2.disabled = false; }
 }
 $("#envPdf").onclick = () => envGenerar(false); $("#envPdfAll").onclick = () => envGenerar(true);
