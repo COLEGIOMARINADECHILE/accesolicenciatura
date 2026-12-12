@@ -624,7 +624,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
   </section>
 
   <section id="s-func"><div class="card"><h2>Eventos e invitaciones</h2><a href="eventos.html">Crear o administrar una ceremonia →</a></div>
-    <div class="seg"><button id="segAlu" class="on">Alumnos</button><button id="segImp">Importar</button><button id="segTeam">Equipo</button></div>
+    <div class="seg"><button id="segAlu" class="on">Alumnos</button><button id="segImp">Importar</button><button id="segTeam">Equipo</button><button id="segIns">Insignias</button></div>
 
     <div id="paneAlu"><div id="familyTools" class="card" hidden><h2>Invitaciones oficiales de las familias</h2><p>Carga la lista de estudiantes abajo, por PDF o manualmente. Elige cuántas invitaciones oficiales tendrá cada estudiante: se crean exactamente esas (si ya había más, se quitan las que sobran y no se han usado). Después puedes cambiar la cantidad de un estudiante en Invitaciones → Oficiales.</p><label>Invitaciones oficiales por estudiante<input id="familyQty" type="number" min="1" max="20" value="2"></label><button id="makeFamily">Aplicar a todos los estudiantes</button><p id="familyMsg" role="status"></p></div>
       <div class="card">
@@ -682,6 +682,14 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
       </div>
     </div>
 
+    <div id="paneIns" hidden>
+      <div class="card"><h2>Insignias del colegio</h2>
+        <p class="muted" style="margin:0 0 8px">Sube las insignias que quieras usar (mejor PNG con fondo transparente). Luego elige cuál aparece en la <b>portada</b> y cuál en las <b>invitaciones y sobres</b>.</p>
+        <label>Nombre de la insignia<input id="insNombre" placeholder="Ej: Insignia 2026" maxlength="60"></label>
+        <label>Archivo (PNG, JPG o WEBP)<input id="insFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <button id="insAdd">Subir insignia</button><p id="insMsg" role="status" class="muted"></p></div>
+      <div class="card"><h2>Biblioteca de insignias</h2><div id="insList"></div></div>
+    </div>
     <div id="paneTeam" hidden>
       <div class="card">
         <h2>Nuevo funcionario</h2>
@@ -735,7 +743,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <div id="ov" role="alert"></div>
 <button id="ovX" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 
-<script src="config.js?v=20261212g"></script><script src="modelo.js?v=20261212g"></script>
+<script src="config.js?v=20261212h"></script><script defer src="insignia.js?v=20261212h"></script><script src="modelo.js?v=20261212h"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -973,7 +981,7 @@ async function login(pin, silent) {
     if (!state.demo && !eventId) { location.replace("eventos.html"); return true; }
     if (eventId && !legacy) {
       if (r.evento?.id !== eventId) throw Error("Actualiza Apps Script a la versión con panel por evento.");
-      panelMeta=r.evento; panelImage=r.modelo;
+      panelMeta=r.evento; panelImage=r.modelo; window.INSIGNIA_INV=r.insignia||"";
       Object.assign(EV,{nombre:panelMeta.type,largo:panelMeta.type,fecha:(window.fechaLarga ? fechaLarga(panelMeta.day) : panelMeta.day.split("-").reverse().join("/"))+" · "+panelMeta.time,lugar:panelMeta.place});
       $("#app header h1").textContent=panelMeta.type;
       $("#familyTools").hidden=!isAdmin();
@@ -1800,7 +1808,7 @@ function logoDataUrl() {
   return new Promise(res => {
     const img = new Image();
     img.onload = () => { const w = 240, h = Math.round(w * img.height / img.width), c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h); res({ url: c.toDataURL("image/png"), w, h }); };
-    img.onerror = () => res(null); img.src = "logo.png";
+    img.onerror = () => res(null); img.src = window.INSIGNIA_INV || "logo.png";
   });
 }
 async function exportPDF(conEstado) {
@@ -2261,7 +2269,7 @@ $("#btnPdfAl").onclick = async () => {
     await pdfInvitaciones(items, nombre, k => { msg.textContent = `Generando… ${k} de ${items.length}`; });
     msg.textContent = `✔ PDF listo: ${items.length} invitaciones en ${Math.ceil(items.length / 2)} hojas.`;
   } catch (e) { if (!onAuthFail(e)) msg.textContent = "✖ " + e.message; } finally { $("#btnPdfAl").disabled = false; }
-};function seg(w) { ["Alu", "Imp", "Team"].forEach(k => { $("#seg" + k).classList.toggle("on", k.toLowerCase() === w); $("#pane" + k).hidden = k.toLowerCase() !== w; }); if (w === "team") loadFun(); else if (w === "alu") loadAlu(); }
+};function seg(w) { ["Alu", "Imp", "Team", "Ins"].forEach(k => { $("#seg" + k).classList.toggle("on", k.toLowerCase() === w); $("#pane" + k).hidden = k.toLowerCase() !== w; }); if (w === "team") loadFun(); else if (w === "ins") loadInsignias(); else if (w === "alu") loadAlu(); }
 /* ───────── Asistencia de estudiantes: quién falta, quién está y quién está ausente ───────── */
 const asEstado = r => r.used ? "p" : esAus(r) ? "a" : "f";
 const asOpen = { f: true, a: true, p: false };
@@ -2599,7 +2607,7 @@ $("#aluImpOk").onclick = async () => {
   try { const r = await apiPost("grad_ruts", { items }); out.textContent = `✔ ${r.creados || 0} estudiantes nuevos y ${r.actualizados} RUT actualizados.`; $("#aluImpOk").hidden = true; $("#aluFile").value = ""; await loadCheck(); await loadAlu(); }
   catch (er) { if (!onAuthFail(er)) out.textContent = "✖ " + er.message; } finally { $("#aluImpOk").disabled = false; }
 };$("#segAlu").onclick = () => seg("alu");
-$("#segImp").onclick = () => seg("imp"); $("#segTeam").onclick = () => seg("team");
+$("#segImp").onclick = () => seg("imp"); $("#segTeam").onclick = () => seg("team"); $("#segIns").onclick = () => seg("ins");
 
 /* ───────── Importar listado de funcionarios (Excel / CSV) ───────── */
 const imp = { wb: null, rows: [], dup: 0 };
@@ -2683,7 +2691,47 @@ $("#impCreate").onclick = async () => {
   finally { b.disabled = false; renderImp(); }
 };
 
-/* ───────── Equipo (administrador) ───────── */
+/* ───────── Insignias (administrador) ───────── */
+let insData = { items: [], portada: "", invitacion: "" };
+const INS_BASE = { id: "", nombre: "Insignia original del colegio", img: "logo.png" };
+function aplicaInsignias() {
+  const sel = id => (insData.items.find(x => x.id === id) || {}).img || "";
+  window.INSIGNIA_INV = sel(insData.invitacion); _envBg = {};
+  if (window.__insApply) window.__insApply(sel(insData.portada));
+}
+function renderInsignias() {
+  const chk = "background:conic-gradient(#e9e9e9 25%,#fff 0 50%,#e9e9e9 0 75%,#fff 0) 0 0/16px 16px";
+  $("#insList").innerHTML = [INS_BASE, ...insData.items].map(x => {
+    const p = insData.portada === x.id, v = insData.invitacion === x.id;
+    return `<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0"><div style="width:84px;height:84px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;${chk}"><img src="${esc(x.img)}" alt="" style="max-width:78px;max-height:78px"></div>
+      <div style="flex:1;min-width:150px"><b>${esc(x.nombre)}</b><div class="muted">${p ? "✔ En la portada" : ""}${p && v ? " · " : ""}${v ? "✔ En invitaciones y sobres" : ""}</div></div>
+      <div class="row" style="flex:1 1 100%"><button class="sm ${p ? "sec" : ""}" data-p="${esc(x.id)}" ${p ? "disabled" : ""}>Usar en la portada</button><button class="sm ${v ? "sec" : ""}" data-v="${esc(x.id)}" ${v ? "disabled" : ""}>Usar en invitaciones</button>${x.id ? `<button class="sm sec" data-d="${esc(x.id)}">Eliminar</button>` : ""}</div></div>`;
+  }).join("");
+}
+async function loadInsignias() {
+  try { const r = await apiPost("insignia_list", {}); insData = { items: r.items, portada: r.portada, invitacion: r.invitacion }; renderInsignias(); aplicaInsignias(); }
+  catch (e) { if (!onAuthFail(e)) $("#insMsg").textContent = "✖ " + e.message + " (¿actualizaste Apps Script?)"; }
+}
+async function insSet(k, id) { $("#insMsg").textContent = "Guardando…"; try { await apiPost("insignia_set", { [k]: id }); insData[k] = id; renderInsignias(); aplicaInsignias(); $("#insMsg").textContent = "✔ Listo."; } catch (e) { if (!onAuthFail(e)) $("#insMsg").textContent = "✖ " + e.message; } }
+$("#insList").onclick = async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.p !== undefined) insSet("portada", b.dataset.p);
+  else if (b.dataset.v !== undefined) insSet("invitacion", b.dataset.v);
+  else if (b.dataset.d && confirm("¿Eliminar esta insignia?")) { try { await apiPost("insignia_del", { id: b.dataset.d }); await loadInsignias(); $("#insMsg").textContent = "✔ Eliminada."; } catch (er) { if (!onAuthFail(er)) $("#insMsg").textContent = "✖ " + er.message; } }
+};
+$("#insAdd").onclick = async () => {
+  const f = $("#insFile").files[0], nombre = $("#insNombre").value.trim(), msg = $("#insMsg");
+  if (!nombre) { msg.textContent = "Escribe un nombre."; return; } if (!f) { msg.textContent = "Elige un archivo."; return; }
+  try {
+    msg.textContent = "Procesando…";
+    const im = await loadImg(URL.createObjectURL(f)); if (!im) throw new Error("No se pudo leer la imagen.");
+    let data = "";
+    for (const h of [420, 320, 240, 180]) { const s = Math.min(1, h / im.height), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s)); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); data = c.toDataURL("image/png"); if (data.length < 400000) break; }
+    if (data.length >= 400000) throw new Error("La imagen es demasiado compleja. Usa una más simple o más pequeña.");
+    await apiPost("insignia_add", { nombre, image: data });
+    $("#insNombre").value = ""; $("#insFile").value = ""; await loadInsignias(); msg.textContent = "✔ Insignia subida. Ahora elige dónde usarla.";
+  } catch (e) { if (!onAuthFail(e)) msg.textContent = "✖ " + e.message; }
+};
 function abrirEdicionFun(el) {
   if (el.querySelector(".editfun")) return; const d = el.dataset, bx = document.createElement("div"); bx.className = "editfun";
   bx.innerHTML = `<label>Nombre</label><input data-e="nombre" value="${esc(d.nombre)}" autocomplete="off"><label>Correo</label><input data-e="correo" value="${esc(d.mail)}" autocapitalize="none" autocomplete="off"><label>Función (ej. Puerta principal, Orden platea)</label><input data-e="funcion" value="${esc(d.func)}" autocomplete="off"><label>Perfil</label><select data-e="rol"><option value="Acceso">Control de acceso</option><option value="Orden">Orden y ubicación</option><option value="Administrador">Administrador</option></select><div class="row" style="margin-top:8px"><button class="sm" data-fa="edit-ok">Guardar cambios</button><button class="sm sec" data-fa="edit-no">Cancelar</button></div>`;
@@ -2741,7 +2789,7 @@ function mostrarQrAcceso(nombre, pin) {
   if (typeof qrcode === "undefined") { alert("No se pudo cargar el generador de QR (¿sin internet?)."); return; }
   const qr = qrcode(0, "M"); qr.addData(pin); qr.make();
   const ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;z-index:99;background:rgba(10,20,35,.75);display:flex;align-items:center;justify-content:center;padding:20px";
-  ov.innerHTML = `<div style="background:#fff;color:#132d4b;border-radius:20px;padding:22px;max-width:320px;width:100%;text-align:center"><img src="logo.png" alt="" style="width:64px"><h3 style="margin:8px 0 2px;font-family:Georgia,serif">${esc(nombre)}</h3><p style="margin:0 0 10px;font-size:13px;color:#52687f">Código QR de acceso a Ceremonias. Es personal: no lo compartas.</p><div style="display:inline-block;padding:8px;background:#fff">${qr.createSvgTag(6, 0)}</div><p style="font-size:12px;color:#52687f;margin:8px 0 12px">En la pantalla de acceso: «Ingresar con mi código QR».</p><button class="sm" style="width:100%">Cerrar</button></div>`;
+  ov.innerHTML = `<div style="background:#fff;color:#132d4b;border-radius:20px;padding:22px;max-width:320px;width:100%;text-align:center"><img src="${esc(window.INSIGNIA_INV || "logo.png")}" alt="" style="width:64px"><h3 style="margin:8px 0 2px;font-family:Georgia,serif">${esc(nombre)}</h3><p style="margin:0 0 10px;font-size:13px;color:#52687f">Código QR de acceso a Ceremonias. Es personal: no lo compartas.</p><div style="display:inline-block;padding:8px;background:#fff">${qr.createSvgTag(6, 0)}</div><p style="font-size:12px;color:#52687f;margin:8px 0 12px">En la pantalla de acceso: «Ingresar con mi código QR».</p><button class="sm" style="width:100%">Cerrar</button></div>`;
   ov.onclick = e => { if (e.target === ov || e.target.tagName === "BUTTON") ov.remove(); };
   document.body.appendChild(ov);
 }
@@ -2799,7 +2847,7 @@ const ENV_SERIF = "Georgia, 'Times New Roman', serif", ENV_NAVY = "#172e48", ENV
 function envGlow(g, k, on, blur) { g.shadowColor = on ? "rgba(255,252,240,.95)" : "transparent"; g.shadowBlur = on ? (blur || 4) * k : 0; }
 async function envBase(W, H, style, cara) {
   const evTxt = panelMeta ? [panelMeta.type, panelMeta.day, panelMeta.time, panelMeta.place].join("|") : "";
-  const key = [W, H, style, cara, panelImage ? panelImage.slice(0, 40) : "", evTxt].join("~"); if (_envBg[key]) return _envBg[key];
+  const key = [W, H, style, cara, (window.INSIGNIA_INV || "").length, panelImage ? panelImage.slice(0, 40) : "", evTxt].join("~"); if (_envBg[key]) return _envBg[key];
   const k = ENV_K, c = document.createElement("canvas"); c.width = W * k; c.height = H * k; const g = c.getContext("2d");
   g.fillStyle = "#fcf8ed"; g.fillRect(0, 0, c.width, c.height);
   const src = style === "art" ? envArtSrc() : "";
@@ -2807,7 +2855,7 @@ async function envBase(W, H, style, cara) {
   else if (style === "art") { const gr = g.createLinearGradient(0, c.height * .7, 0, c.height); gr.addColorStop(0, "rgba(34,95,100,0)"); gr.addColorStop(1, "rgba(22,56,74,.9)"); g.fillStyle = gr; g.fillRect(0, c.height * .7, c.width, c.height * .3); }
   // marco dorado fino
   g.save(); g.strokeStyle = ENV_GOLD; g.globalAlpha = .85; g.lineWidth = .45 * k; rr(g, 4 * k, 4 * k, c.width - 8 * k, c.height - 8 * k, 2 * k); g.stroke(); g.restore();
-  const logo = await loadImg("logo.png"), glow = style === "art";
+  const logo = await loadImg(window.INSIGNIA_INV || "logo.png"), glow = style === "art";
   if (cara === "front") {
     const m = 10 * k, lh = H * .27 * k; let lw = 0;
     if (logo) { lw = logo.width * lh / logo.height; g.save(); envGlow(g, k, glow, 5); g.drawImage(logo, m, m, lw, lh); g.drawImage(logo, m, m, lw, lh); g.restore(); }

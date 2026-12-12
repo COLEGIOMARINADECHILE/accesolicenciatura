@@ -32,9 +32,9 @@ window.ceremonyCard = async function(meta, background, ticket, qrText) {
     const coastal=!background || background==="coleccion:costa";
     let qrX=compass ? 705 : (coastal ? 430 : 468), qrY=compass ? 944 : 1040;
     if(compass){
-      await drawCompassInvitation(g,meta,ticket,await image("logo.png"));
+      await drawCompassInvitation(g,meta,ticket,await image(window.INSIGNIA_INV||"logo.png"));
     }else{
-    const [art,logo]=await Promise.all([image(coastal ? "costa-8.png" : "hortensias-8.png"),image("logo.png")]);
+    const [art,logo]=await Promise.all([image(coastal ? "costa-8.png" : "hortensias-8.png"),image(window.INSIGNIA_INV||"logo.png")]);
     g.drawImage(art,0,0,880,1200);
     const x=coastal ? 430 : 468;
     function centered(text,y,font,color,width){
@@ -86,7 +86,7 @@ window.ceremonyCard = async function(meta, background, ticket, qrText) {
     g.drawImage(im,(880-im.width*scale)/2,(840-im.height*scale)/2,im.width*scale,im.height*scale);
   } else {
     g.fillStyle="#fffdf7";g.fillRect(0,0,880,1200);
-    const [logo,scene]=await Promise.all([image("logo.png"),image("velero-acuarela.png")]);
+    const [logo,scene]=await Promise.all([image(window.INSIGNIA_INV||"logo.png"),image("velero-acuarela.png")]);
     const scale=Math.min(80/logo.width,85/logo.height);
     g.drawImage(logo,440-logo.width*scale/2,38,logo.width*scale,logo.height*scale);
     label("COLEGIO MARINA DE CHILE",164,28,ink);
