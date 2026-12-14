@@ -580,6 +580,12 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
         <label class="pq"><input type="checkbox" data-pq="otros"> Otros invitados</label>
         <label class="pq"><input type="checkbox" data-pq="grad"> Entrada del propio estudiante <span class="muted">(1 por alumno; no es parte de las invitaciones de la familia)</span></label>
         <div class="row" style="margin:8px 0"><button class="sec sm" id="pqTodas">Todas</button><button class="sec sm" id="pqNinguna">Ninguna</button></div>
+        <div style="margin:2px 0 12px;padding:10px;border:1px solid #ddd6f5;border-radius:12px;background:#faf8ff">
+          <b style="font-size:14px">Imprimir solo las de un estudiante</b>
+          <input id="pqAlu" list="dlAlumnos" placeholder="Escribe el nombre del estudiante y elígelo de la lista…" autocomplete="off" style="margin:6px 0">
+          <label class="pq"><input type="checkbox" id="pqAluGrad"> Incluir también la entrada del propio estudiante</label>
+          <button class="sec" id="pqAluBtn" style="width:100%">Descargar solo las de este estudiante (con líneas de corte)</button>
+        </div>
         <label class="pq"><input type="checkbox" id="pqNuevas"> Solo las que aún no he descargado <span class="muted">(útil para imprimir a los alumnos cargados después)</span></label>
         <p class="muted" style="margin:0 0 8px;font-size:12px"><a href="#" id="pqReset">Olvidar lo ya descargado</a></p>
         <button id="btnPdfAl" style="width:100%">Descargar PDF · 2 por hoja</button>
@@ -770,7 +776,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <div id="ov" role="alert"></div>
 <button id="ovX" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 
-<script src="config.js?v=20261212v"></script><script defer src="insignia.js?v=20261212v"></script><script src="modelo.js?v=20261212v"></script>
+<script src="config.js?v=20261212w"></script><script defer src="insignia.js?v=20261212w"></script><script src="modelo.js?v=20261212w"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -2031,9 +2037,10 @@ async function descargarPNG(inv) {
   const c = await drawInvitation(inv, false);
   c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `Invitacion_${inv.codigo}_${slug(inv.invitado || inv.estudiante)}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png");
 }
+/* Imprimir una invitación: hoja A4 con la invitación a tamaño real (11 × 15 cm) y sus líneas de corte, igual que el PDF por lotes. */
 async function descargarPDF(inv) {
-  const c = await drawInvitation(inv, true), { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: [110, 150] });
-  doc.addImage(c.toDataURL("image/jpeg", .93), "JPEG", 0, 0, 110, 150); doc.save(`Invitacion_${inv.codigo}_${slug(inv.invitado || inv.estudiante)}_11x15.pdf`);
+  if (!window.jspdf) { alert("No se pudo cargar la librería de PDF (¿sin internet?)"); return; }
+  await pdfInvitaciones([inv], "Invitacion_" + inv.codigo + "_" + slug(inv.invitado || inv.estudiante));
 }
 async function compartir(inv) {
   const c = await drawInvitation(inv, false);
@@ -2051,7 +2058,7 @@ async function invCardHtml(inv, cont) {
   const mini = document.createElement("canvas"); mini.width = 168; mini.height = 237; div.appendChild(mini); lazyThumb(mini, inv);
   const d = document.createElement("div"); d.style.minWidth = 0; d.style.flex = "1";
   d.innerHTML = `${grupoDe(inv) !== "extra" ? `<label class="chk" style="display:flex;gap:8px;align-items:center;margin:0 0 4px;color:var(--ink)"><input type="checkbox" data-sel style="width:auto"${selInv.has(inv.codigo) ? " checked" : ""}>Seleccionar</label>` : ""}<b>${esc(inv.invitado || (inv.tipo === "ESPECIAL" ? "Invitado especial" : inv.tipo === "EXTRA" ? "Invitación extra" : "Invitación adicional"))}</b>${inv.cargo ? `<div class="muted">${esc(inv.cargo)}</div>` : ""}<div class="muted">${inv.tipo === "ESPECIAL" ? "Invitado especial" : inv.tipo === "EXTRA" ? (inv.invitado ? "Invitación extra · compartida" : "Invitación extra · sin asignar") : "De " + esc(inv.estudiante) + " · " + esc(inv.curso)} · <b>${esc(inv.codigo)}</b>${inv.entro ? " · ✔ ya ingresó" : ""}</div>${inv.butaca ? `<div class="muted">🪑 Butaca reservada: <b>${esc(butacaTxt(inv.butaca))}</b></div>` : ""}${inv.tipo === "EXTRA" && inv.invitado ? `<div class="compart">📤 YA COMPARTIDA con ${esc(inv.invitado)}${inv.correo ? " · " + esc(inv.correo) : " (sin correo)"}${inv.enviado ? " · " + esc(String(inv.enviado).slice(0, 16).replace("T", " ")) : ""} — no la imprimas</div>` : ""}${grupoDe(inv) !== "extra" ? `<div class="envio ${envioK(inv)}" data-env>${esc(enviadoTxt(inv))}</div>` : ""}
-    <div class="acts"><button class="sm" data-a="view">Ver completa</button><button class="sm sec" data-a="png">Digital (imagen)</button><button class="sm sec" data-a="pdf">Imprimir (PDF 11×15)</button><button class="sm sec" data-a="share">Compartir</button>${/^E/.test(inv.codigo) ? `<button class="sm" data-a="asig">${inv.tipo === "EXTRA" ? "Asignar a alumno" : "Reasignar"}</button>` : ""}<button class="sm sec" data-a="seat">Butaca</button><button class="sm sec" data-a="mail">Correo</button><button class="sm danger" data-a="del">Eliminar</button></div>
+    <div class="acts"><button class="sm" data-a="view">Ver completa</button><button class="sm sec" data-a="png">Digital (imagen)</button><button class="sm sec" data-a="pdf">Imprimir (con líneas de corte)</button><button class="sm sec" data-a="share">Compartir</button>${/^E/.test(inv.codigo) ? `<button class="sm" data-a="asig">${inv.tipo === "EXTRA" ? "Asignar a alumno" : "Reasignar"}</button>` : ""}<button class="sm sec" data-a="seat">Butaca</button><button class="sm sec" data-a="mail">Correo</button><button class="sm danger" data-a="del">Eliminar</button></div>
     <div class="mailrow"><input list="dlSaludo" placeholder="Saludo (Estimado / Estimada)" autocomplete="off"><input placeholder="Nombre del funcionario (editable)" autocomplete="off"><input placeholder="correo@andaliensur.cl (o el dominio que corresponda)" autocomplete="off" autocapitalize="none" inputmode="email"><input placeholder="Mensaje adicional (opcional)" autocomplete="off"><button class="sm" data-a="send">Enviar invitación por correo</button><span class="muted" data-m></span></div>
     <div class="seatrow"><div class="pk"></div><div class="row"><button class="sm" data-a="seat-ok">Reservar esta butaca</button><button class="sm sec" data-a="seat-no">Quitar reserva</button><button class="sm sec" data-a="seat-map">Elegir en el mapa</button></div><span class="muted" data-sm></span></div>
     ${/^E/.test(inv.codigo) ? `<div class="asigrow"><input list="dlAlumnos" placeholder="Alumno (escribe para buscar)" autocomplete="off"><input placeholder="Nombre de quien la recibe (opcional)" autocomplete="off"><input placeholder="Cargo o relación (opcional)" autocomplete="off"><div class="row"><button class="sm" data-a="asig-ok">Guardar asignación</button>${inv.tipo !== "EXTRA" ? `<button class="sm sec" data-a="asig-no">Dejar sin asignar</button>` : ""}</div><span class="muted" data-am></span></div>` : ""}`;
@@ -2297,6 +2304,21 @@ const impLeidas = () => { try { return new Set(JSON.parse(localStorage.getItem(i
 const impGuarda = codes => { try { const s = impLeidas(); codes.forEach(c => s.add(c)); localStorage.setItem(impKey(), JSON.stringify([...s])); } catch {} };
 const grupoPdf = i => i.tipo === "GRADUADO" ? "grad" : i.tipo === "ESPECIAL" ? (/@andaliensur\.cl$/i.test(i.correo || "") ? "func" : "otros") : (i.tipo === "EXTRA" || i.tipo === "ADICIONAL") ? "extra" : "al";
 $$("[data-pq]").forEach(c => c.onchange = () => { $("#pdfCurso").hidden = !$('[data-pq="al"]').checked; });
+$("#pqAluBtn").onclick = async () => {
+  const msg = $("#pdfAlMsg"), v = $("#pqAlu").value.trim(); if (!v) { msg.textContent = "Escribe y elige un estudiante de la lista."; return; }
+  const cod = (v.split(" · ").pop() || "").trim().toUpperCase(), btn = $("#pqAluBtn"); btn.disabled = true; msg.textContent = "Buscando…";
+  try {
+    if (!window.jspdf) throw new Error("No se pudo cargar la librería de PDF (¿sin internet?)");
+    const todas = (await api("inv_todas")).invitaciones, quien = nrm(v.split(" · ")[0]);
+    let items = todas.filter(i => String(i.ce).toUpperCase() === cod);
+    if (!items.length) items = todas.filter(i => nrm(i.estudiante || i.nombre || "") === quien);
+    if (!$("#pqAluGrad").checked) items = items.filter(i => i.tipo !== "GRADUADO");
+    items.sort((a, b) => (a.tipo === "GRADUADO") - (b.tipo === "GRADUADO") || (a.numero - b.numero) || a.codigo.localeCompare(b.codigo));
+    if (!items.length) { msg.textContent = "Ese estudiante no tiene invitaciones. Créalas en Invitaciones → Oficiales."; return; }
+    await pdfInvitaciones(items, slug(v.split(" · ")[0]), k => { msg.textContent = `Generando… ${k} de ${items.length}`; });
+    impGuarda(items.map(i => i.codigo)); msg.textContent = `✔ PDF listo: ${items.length} invitaciones de ${v.split(" · ")[0]}.`;
+  } catch (e) { if (!onAuthFail(e)) msg.textContent = "✖ " + e.message; } finally { btn.disabled = false; }
+};
 $("#pqReset").onclick = e => { e.preventDefault(); try { localStorage.removeItem(impKey()); } catch {} $("#pdfAlMsg").textContent = "Listo: todas vuelven a figurar como no descargadas."; };
 $("#pqTodas").onclick = () => { $$("[data-pq]").forEach(c => c.checked = c.dataset.pq !== "grad"); $("#pdfCurso").hidden = false; };
 $("#pqNinguna").onclick = () => { $$("[data-pq]").forEach(c => c.checked = false); $("#pdfCurso").hidden = true; };
