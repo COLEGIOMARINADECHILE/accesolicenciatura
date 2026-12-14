@@ -652,7 +652,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
         <h2>Estudiantes</h2>
         <p class="muted" style="margin:0 0 8px">Cada estudiante tiene su propio QR y su butaca. Cuenta como asistente y aparece ocupado en el mapa. Control de acceso y administradores pueden marcar a quien <b>no asiste</b>.</p>
         <div class="row"><button class="sm" id="aluCrear">Crear lista desde los alumnos</button><button class="sm sec" id="aluNuevo">+ Agregar alumno</button><button class="sm sec" id="aluAuto">Asignar butacas en orden</button><button class="sm danger" id="aluQuitaX">Quitar los agregados a mano</button><button class="sm danger" id="aluQuitarSel" hidden>Quitar marcados (retirados)</button><button class="sm sec" id="aluNombres" hidden>Ordenar nombres: nombres primero</button></div>
-        <div id="aluNuevoBox" class="mailrow" style="display:none"><input id="anNom" placeholder="Nombre completo (Nombres y apellidos)" autocomplete="off"><input id="anCur" placeholder="Curso (ej. 4°A)" autocomplete="off"><input id="anRut" placeholder="RUT (ej. 12345678-9)" autocomplete="off" inputmode="text"><button class="sm" id="anOk">Guardar alumno</button><span class="muted" id="anMsg"></span></div>
+        <div id="aluNuevoBox" class="mailrow" style="display:none"><input id="anNom" placeholder="Nombre completo (Nombres y apellidos)" autocomplete="off"><input id="anCur" placeholder="Curso (ej. 4°A)" autocomplete="off"><input id="anRut" placeholder="RUT (ej. 12.345.678-9 o 100.000.000-5)" autocomplete="off" inputmode="text"><button class="sm" id="anOk">Guardar alumno</button><span class="muted" id="anMsg"></span></div>
         <p class="muted" id="aluMsg" style="margin:8px 0 0"></p>
       </div>
       <div class="card">
@@ -765,7 +765,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <div id="ov" role="alert"></div>
 <button id="ovX" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 
-<script src="config.js?v=20261212s"></script><script defer src="insignia.js?v=20261212s"></script><script src="modelo.js?v=20261212s"></script>
+<script src="config.js?v=20261212t"></script><script defer src="insignia.js?v=20261212t"></script><script src="modelo.js?v=20261212t"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -2516,10 +2516,17 @@ $("#aluCrear").onclick = async () => {
   $("#aluMsg").textContent = "Creando…"; try { const r = await api("grad_crear"); await loadCheck(); await loadAlu(); $("#aluMsg").textContent = `✔ ${r.creados} alumnos creados. ` + $("#aluMsg").textContent; } catch (e) { if (!onAuthFail(e)) $("#aluMsg").textContent = "✖ " + e.message; }
 };
 $("#aluNuevo").onclick = () => { const b = $("#aluNuevoBox"); b.style.display = b.style.display === "none" ? "" : "none"; };
+["#anNom", "#anCur", "#anRut"].forEach(s => $(s).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#anOk").click(); } }));
 $("#anOk").onclick = async () => {
-  const nombre = $("#anNom").value.trim(); if (!nombre) { $("#anMsg").textContent = "Escribe el nombre."; return; }
-  $("#anMsg").textContent = "Guardando…";
-  try { await api("grad_add", { nombre, curso: $("#anCur").value.trim(), rut: $("#anRut").value.trim() }); $("#anNom").value = $("#anRut").value = ""; $("#anMsg").textContent = "✔ Agregado"; await loadCheck(); await loadAlu(); } catch (e) { if (!onAuthFail(e)) $("#anMsg").textContent = "✖ " + e.message; }
+  const nombre = $("#anNom").value.trim().replace(/\s+/g, " "), rutTxt = $("#anRut").value.trim(), rut = rutTxt ? limpiaRut(rutTxt) : "", msg = $("#anMsg");
+  if (!nombre) { msg.textContent = "Escribe el nombre."; $("#anNom").focus(); return; }
+  if (rutTxt && !rut) { msg.textContent = "El RUT no tiene un formato válido. Ejemplos: 12.345.678-9 o 100.000.000-5 (o déjalo en blanco)."; $("#anRut").focus(); return; }
+  const dup = gradData.find(g => (rut && g.rut && limpiaRut(g.rut) === rut) || (nrm(g.nombre) === nrm(nombre) && nrm(g.curso) === nrm($("#anCur").value)));
+  if (dup && !confirm(`Ya existe «${dup.nombre}» (${dup.curso}) con el mismo ${rut && limpiaRut(dup.rut) === rut ? "RUT" : "nombre y curso"}. ¿Agregarlo de todos modos?`)) { msg.textContent = "No se agregó: ya existía."; return; }
+  const b = $("#anOk"); b.disabled = true; msg.textContent = "Guardando…";
+  try { const r = await api("grad_add", { nombre, curso: $("#anCur").value.trim(), rut }); $("#anNom").value = $("#anRut").value = ""; msg.textContent = `✔ ${nombre} agregado (código ${r.codigo || ""})`; $("#anNom").focus(); await loadCheck(); await loadAlu(); }
+  catch (e) { if (!onAuthFail(e)) msg.textContent = "✖ No se pudo agregar: " + e.message + (/desconoc|Unknown|acci/i.test(e.message) ? " — Falta actualizar Code.gs en Apps Script y publicar una nueva versión." : ""); }
+  finally { b.disabled = false; }
 };
 $("#aluQuitaX").onclick = async () => {
   const n = gradData.filter(g => /^GX/.test(g.codigo)).length; if (!n) { $("#aluMsg").textContent = "No hay alumnos agregados a mano."; return; }
@@ -2569,7 +2576,8 @@ async function pdfLib() {
   return pdfjsLib;
 }
 let retiradosOmitidos = 0;
-const esRetirado = s => /retirad|trasladad|desvinculad|dado de baja/i.test(String(s || ""));
+const esRetirado = s => /retirad|retiro\b|trasladad|desvinculad|dado de baja|dada de baja|inactiv|no matricul|abandon/i.test(String(s || ""));
+const limpiaRut = s => { const r = String(s || "").replace(/[.\s]/g, "").toUpperCase(); const m = /^(\d{7,9})-?([\dK])$/.exec(r); return m ? m[1] + "-" + m[2] : ""; };
 async function leerPdfLista(file) {
   const lib = await pdfLib(), doc = await lib.getDocument({ data: await file.arrayBuffer() }).promise, out = []; let curso = "", secRet = false;
   for (let p = 1; p <= doc.numPages; p++) {
@@ -2578,7 +2586,7 @@ async function leerPdfLista(file) {
     rows.sort((a, b) => b.y - a.y).forEach(r => {
       const line = r.it.sort((a, b) => a.transform[4] - b.transform[4]).map(i => i.str.trim()).join(" ").replace(/\s+/g, " ");
       const mc = /Curso\s*:?.*?(\d{1,2}\s*[°º]?\s*(?:medio|b[áa]sico)\s*[A-Za-z]?)/i.exec(line); if (mc) { curso = mc[1].replace(/\s+/g, " ").replace(/medio\s*([a-z])$/i, (m, l) => "medio " + l.toUpperCase()); secRet = false; }
-      const m = /^\d+\s+(\d{1,2}\.?\d{3}\.?\d{3}-[\dKk])\s+(.+?)\s+\d{1,2}\s+\d{2}\/\d{2}\/\d{4}/.exec(line);
+      const m = /^\d+\s+(\d{1,3}\.?\d{3}\.?\d{3}-[\dKk])\s+(.+?)\s+\d{1,2}\s+\d{2}\/\d{2}\/\d{4}/.exec(line);
       if (!m && esRetirado(line)) secRet = true;          // encabezado «Retirados»: todo lo que sigue en ese curso no va
       if (m) { if (secRet || esRetirado(line)) retiradosOmitidos++; else out.push({ rut: m[1].replace(/\./g, "").toUpperCase(), nombre: m[2].trim(), curso }); }
     });
@@ -2588,8 +2596,8 @@ async function leerPdfLista(file) {
 async function leerTablaLista(file) {
   const wb = XLSX.read(await file.arrayBuffer(), { type: "array" }), out = [];
   wb.SheetNames.forEach(n => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: "", raw: false }).forEach(row => {
-    const cells = row.map(c => String(c).trim()); if (cells.some(esRetirado) || esRetirado(n)) { if (cells.some(c => /^\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]$/.test(c))) retiradosOmitidos++; return; }
-    const ir = cells.findIndex(c => /^\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]$/.test(c)); if (ir < 0) return;
+    const cells = row.map(c => String(c).trim()); if (cells.some(esRetirado) || esRetirado(n)) { if (cells.some(c => /^\d{1,3}\.?\d{3}\.?\d{3}-[\dkK]$/.test(c))) retiradosOmitidos++; return; }
+    const ir = cells.findIndex(c => /^\d{1,3}\.?\d{3}\.?\d{3}-[\dkK]$/.test(c)); if (ir < 0) return;
     const nombre = cells.filter((c, i) => i !== ir && /[A-Za-zÁÉÍÓÚÑáéíóúñ]{2,}/.test(c) && !/^\d/.test(c)).sort((a, b) => b.length - a.length)[0];
     if (nombre) out.push({ rut: cells[ir].replace(/\./g, "").toUpperCase(), nombre, curso: "" });
   }));
