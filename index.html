@@ -595,6 +595,10 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
         <p class="muted" id="envFit" style="margin:6px 0 0"></p>
         <label>Diseño</label>
         <select id="envStyle"><option value="art">Con la acuarela de la invitación</option><option value="plain">Sencillo (ahorra tinta, imprime mejor en casa)</option></select>
+        <label>Calidad de impresión</label>
+        <select id="envCal"><option value="12">Alta · 300 ppp (recomendado para imprimir)</option><option value="8">Normal · 200 ppp (archivo más liviano)</option></select>
+        <label>Intensidad de los colores</label>
+        <select id="envCol"><option value="1.3">Reforzados (recomendado: la impresora los apaga)</option><option value="1.12">Algo reforzados</option><option value="1">Tal como se ven en pantalla</option></select>
         <label>Curso</label>
         <select id="envCurso"><option value="*">Todos los cursos</option></select>
         <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="envRev" checked style="width:auto"> Incluir el reverso del sobre (impresión a doble cara)</label>
@@ -759,7 +763,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <div id="ov" role="alert"></div>
 <button id="ovX" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 
-<script src="config.js?v=20261212q"></script><script defer src="insignia.js?v=20261212q"></script><script src="modelo.js?v=20261212q"></script>
+<script src="config.js?v=20261212r"></script><script defer src="insignia.js?v=20261212r"></script><script src="modelo.js?v=20261212r"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -2879,7 +2883,7 @@ $("#famAllBtn").onclick = async () => {
   try { const r = await apiPost("panel_family", { count: n }); const m = famMsg(r) + "."; await loadCheck(); await loadFam(); $("#famResumen").textContent = m; } catch (e) { if (!onAuthFail(e)) $("#famResumen").textContent = e.message; } finally { $("#famAllBtn").disabled = false; }
 };
 /* ───────── Sobres para entregar las invitaciones ───────── */
-const ENV_K = 7;   // píxeles por milímetro del sobre
+let ENV_K = 7, ENV_SAT = 1;   // píxeles por milímetro del sobre (12 = 300 ppp) e intensidad de color
 let _envBg = {};
 function envArtSrc() { const m = panelImage || "coleccion:costa"; return m === "coleccion:hortensias" ? "hortensias-8.png" : /^data:image\//.test(m) ? m : (m === "coleccion:brujula" || m === "coleccion:velero") ? "" : "costa-8.png"; }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
@@ -2896,11 +2900,11 @@ async function envFuente() { if (window.estiloLetra) { const e = estiloLetra(pan
 async function envBase(W, H, style, cara) {
   await envFuente();
   const evTxt = panelMeta ? [panelMeta.type, panelMeta.day, panelMeta.time, panelMeta.place].join("|") : "";
-  const key = [W, H, style, cara, panelMeta && panelMeta.font, (window.INSIGNIA_INV || "").length, panelImage ? panelImage.slice(0, 40) : "", evTxt].join("~"); if (_envBg[key]) return _envBg[key];
+  const key = [W, H, style, cara, ENV_K, ENV_SAT, panelMeta && panelMeta.font, (window.INSIGNIA_INV || "").length, panelImage ? panelImage.slice(0, 40) : "", evTxt].join("~"); if (_envBg[key]) return _envBg[key];
   const k = ENV_K, s = ENV_SC(W, H), c = document.createElement("canvas"); c.width = W * k; c.height = H * k; const g = c.getContext("2d");
   g.fillStyle = "#fcf8ed"; g.fillRect(0, 0, c.width, c.height);
   const src = style === "art" ? envArtSrc() : "";
-  if (src) { const art = await loadImg(src); if (art) { const sh = Math.min(art.height, art.width * H / W), sw = sh * W / H, sy = (art.height - sh) * (cara === "back" ? 0.35 : 0.62); g.drawImage(art, (art.width - sw) / 2, sy, sw, sh, 0, 0, c.width, c.height); } }
+  if (src) { const art = await loadImg(src); if (art) { const sh = Math.min(art.height, art.width * H / W), sw = sh * W / H, sy = (art.height - sh) * (cara === "back" ? 0.35 : 0.62); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; if (ENV_SAT !== 1) g.filter = `saturate(${ENV_SAT}) contrast(${1 + (ENV_SAT - 1) * .25}) brightness(${1 - (ENV_SAT - 1) * .1})`; g.drawImage(art, (art.width - sw) / 2, sy, sw, sh, 0, 0, c.width, c.height); g.restore(); } }
   else if (style === "art") { const gr = g.createLinearGradient(0, c.height * .7, 0, c.height); gr.addColorStop(0, "rgba(34,95,100,0)"); gr.addColorStop(1, "rgba(22,56,74,.9)"); g.fillStyle = gr; g.fillRect(0, c.height * .7, c.width, c.height * .3); }
   g.save(); g.strokeStyle = ENV_GOLD; g.globalAlpha = .85; g.lineWidth = .45 * k * s; rr(g, 4 * s * k, 4 * s * k, c.width - 8 * s * k, c.height - 8 * s * k, 2 * s * k); g.stroke(); g.restore();
   const logo = await loadImg(window.INSIGNIA_INV || "logo.png"), glow = style === "art", P = ENV_PAN(W, H, k);
@@ -2959,25 +2963,27 @@ function envFit() {
   $("#envCurso").innerHTML = `<option value="*">Todos los cursos</option>` + cursos.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(""); $("#envCurso").value = cursos.includes(cur) ? cur : "*";
   return famData.filter(a => a.total > 0 && ($("#envCurso").value === "*" || a.curso === $("#envCurso").value)).sort((a, b) => a.curso.localeCompare(b.curso, "es") || a.nombre.localeCompare(b.nombre, "es"));
 }
+function envCalidad(pdf) { ENV_K = pdf ? parseInt($("#envCal").value, 10) || 12 : 6; ENV_SAT = parseFloat($("#envCol").value) || 1; }
 async function envMuestra() {
+  envCalidad(false);
   const msg = $("#envMsg"); msg.textContent = "Preparando muestra…";
   try { const l = await envDatos(), o = envOpts(), al = l[0] ? { nombre: l[0].nombre, curso: l[0].curso, cant: l[0].total } : { nombre: "Martina Samantha Alvares Durán", curso: "8° básico A", cant: 2 };
     const c = await envPagina(o.W, o.H, o.style, al); $("#envPrev").src = c.toDataURL("image/jpeg", .85); $("#envPrev").hidden = false; if (o.rev) { $("#envPrev2").src = (await envPagina(o.W, o.H, o.style, al, "back")).toDataURL("image/jpeg", .85); $("#envPrev2").hidden = false; } else $("#envPrev2").hidden = true; msg.textContent = `${l.length} sobres con esta selección.`; }
   catch (e) { if (!onAuthFail(e)) msg.textContent = "✖ " + e.message; }
 }
-$("#envVer").onclick = envMuestra; $("#envSize").addEventListener("change", envFit); envFit(); $("#envSize").onchange = $("#envStyle").onchange = $("#envRev").onchange = $("#envCurso").onchange = () => { if (!$("#envPrev").hidden) envMuestra(); };
+$("#envVer").onclick = envMuestra; $("#envSize").addEventListener("change", envFit); envFit(); $("#envSize").onchange = $("#envStyle").onchange = $("#envCol").onchange = $("#envRev").onchange = $("#envCurso").onchange = () => { if (!$("#envPrev").hidden) envMuestra(); };
 async function envGenerar(todos) {
   const msg = $("#envMsg"), b = $("#envPdf"), b2 = $("#envPdfAll"); b.disabled = b2.disabled = true; msg.textContent = "Preparando…";
   try {
     if (!window.jspdf) throw new Error("No se pudo cargar la librería de PDF (¿sin internet?)");
     if (todos) $("#envCurso").value = "*";
     const l = await envDatos(); if (!l.length) { msg.textContent = "No hay estudiantes con invitaciones para esa selección."; return; }
-    const o = envOpts(), { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: "landscape", unit: "mm", format: [o.W, o.H] });
+    envCalidad(true); const o = envOpts(), { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: "landscape", unit: "mm", format: [o.W, o.H], compress: true });
     for (let i = 0; i < l.length; i++) {
       if (i) doc.addPage([o.W, o.H], "landscape");
       const c = await envPagina(o.W, o.H, o.style, { nombre: l[i].nombre, curso: l[i].curso, cant: l[i].total });
-      doc.addImage(c.toDataURL("image/jpeg", .85), "JPEG", 0, 0, o.W, o.H);
-      if (o.rev) { doc.addPage([o.W, o.H], "landscape"); doc.addImage((await envPagina(o.W, o.H, o.style, null, "back")).toDataURL("image/jpeg", .85), "JPEG", 0, 0, o.W, o.H); }
+      doc.addImage(c.toDataURL("image/jpeg", .95), "JPEG", 0, 0, o.W, o.H);
+      if (o.rev) { doc.addPage([o.W, o.H], "landscape"); doc.addImage((await envPagina(o.W, o.H, o.style, null, "back")).toDataURL("image/jpeg", .95), "JPEG", 0, 0, o.W, o.H); }
       if (i % 10 === 0) { msg.textContent = `Generando… ${i + 1} de ${l.length}`; await new Promise(r => setTimeout(r)); }
     }
     doc.save("Sobres_" + slug($("#envCurso").value === "*" ? "todos" : $("#envCurso").value) + "_" + o.W + "x" + o.H + "mm.pdf");
