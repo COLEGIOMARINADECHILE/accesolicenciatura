@@ -588,7 +588,11 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
         <p class="muted" style="margin:0 0 8px">Un sobre por estudiante, con el mismo diseño de la invitación, para entregar las invitaciones de cada familia. Incluye «Familia de», el nombre del estudiante y su curso.</p>
         <div class="infobox"><b>Medida recomendada: sobre C6, 114 × 162 mm.</b> La invitación mide 110 × 150 mm, así que entra justa y firme. Si quieres más holgura, usa el de invitación 130 × 180 mm. Compra sobres blancos o crema de 90 a 120 g, con solapa engomada.</div>
         <label>Tamaño del sobre</label>
-        <select id="envSize"><option value="162x114">C6 · 114 × 162 mm (recomendado)</option><option value="180x130">De invitación · 130 × 180 mm (más holgado)</option><option value="229x162">C5 · 162 × 229 mm (para 2 o más invitaciones juntas)</option></select>
+        <select id="envSize">
+          <optgroup label="Recomendado para la invitación de 11 × 15 cm"><option value="162x114">C6 · 11,4 × 16,2 cm (recomendado)</option><option value="180x130">De invitación · 13 × 18 cm (más holgado)</option><option value="176x125">B6 · 12,5 × 17,6 cm</option><option value="155x155">Cuadrado · 15,5 × 15,5 cm</option></optgroup>
+          <optgroup label="Alargados"><option value="228x107">Americano · 10,7 × 22,8 cm</option><option value="220x110">DL · 11 × 22 cm</option><option value="229x114">C6/5 · 11,4 × 22,9 cm</option></optgroup>
+          <optgroup label="Grandes"><option value="229x162">C5 · 16,2 × 22,9 cm (varias invitaciones juntas)</option></optgroup></select>
+        <p class="muted" id="envFit" style="margin:6px 0 0"></p>
         <label>Diseño</label>
         <select id="envStyle"><option value="art">Con la acuarela de la invitación</option><option value="plain">Sencillo (ahorra tinta, imprime mejor en casa)</option></select>
         <label>Curso</label>
@@ -755,7 +759,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <div id="ov" role="alert"></div>
 <button id="ovX" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 
-<script src="config.js?v=20261212p"></script><script defer src="insignia.js?v=20261212p"></script><script src="modelo.js?v=20261212p"></script>
+<script src="config.js?v=20261212q"></script><script defer src="insignia.js?v=20261212q"></script><script src="modelo.js?v=20261212q"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -2879,68 +2883,77 @@ const ENV_K = 7;   // píxeles por milímetro del sobre
 let _envBg = {};
 function envArtSrc() { const m = panelImage || "coleccion:costa"; return m === "coleccion:hortensias" ? "hortensias-8.png" : /^data:image\//.test(m) ? m : (m === "coleccion:brujula" || m === "coleccion:velero") ? "" : "costa-8.png"; }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
-const ENV_PAN = (W, H, k) => { const pw = W * .40 * k, ph = H * .31 * k; return { pw, ph, px: W * k - pw - 10 * k, py: H * k - ph - 9 * k }; };
-let ENV_SERIF = "Georgia, 'Times New Roman', serif"; const ENV_NAVY = "#172e48", ENV_GOLD = "#b8934f";
+/* Medidas del sobre: todo el diseño se escala con «s» (según el tamaño del sobre) y se reubica según su forma (cuadrado, normal o alargado). */
+const ENV_SC = (W, H) => Math.max(.85, Math.min(1.45, Math.sqrt(W * H) / 136));
+const ENV_PAN = (W, H, k) => {
+  const s = ENV_SC(W, H), wide = W / H > 1.75, pw = Math.min(W * (wide ? .36 : .40), 98 * s) * k, ph = Math.min(H * .34, 40 * s) * k;
+  return { pw, ph, px: W * k - pw - 10 * s * k, py: H * k - ph - 9 * s * k, s, wide };
+};
+const ENV_SERIF_BASE = "Georgia, 'Times New Roman', serif";
+let ENV_SERIF = ENV_SERIF_BASE; const ENV_NAVY = "#172e48", ENV_GOLD = "#b8934f";
 function envGlow(g, k, on, blur) { g.shadowColor = on ? "rgba(255,252,240,.95)" : "transparent"; g.shadowBlur = on ? (blur || 4) * k : 0; }
 async function envFuente() { if (window.estiloLetra) { const e = estiloLetra(panelMeta); await cargaFuentes(e); ENV_SERIF = e.body; } }
 async function envBase(W, H, style, cara) {
   await envFuente();
   const evTxt = panelMeta ? [panelMeta.type, panelMeta.day, panelMeta.time, panelMeta.place].join("|") : "";
   const key = [W, H, style, cara, panelMeta && panelMeta.font, (window.INSIGNIA_INV || "").length, panelImage ? panelImage.slice(0, 40) : "", evTxt].join("~"); if (_envBg[key]) return _envBg[key];
-  const k = ENV_K, c = document.createElement("canvas"); c.width = W * k; c.height = H * k; const g = c.getContext("2d");
+  const k = ENV_K, s = ENV_SC(W, H), c = document.createElement("canvas"); c.width = W * k; c.height = H * k; const g = c.getContext("2d");
   g.fillStyle = "#fcf8ed"; g.fillRect(0, 0, c.width, c.height);
   const src = style === "art" ? envArtSrc() : "";
-  if (src) { const art = await loadImg(src); if (art) { const sh = Math.min(art.height, art.width * H / W), sy = (art.height - sh) * (cara === "back" ? 0.35 : 0.62); g.drawImage(art, 0, sy, art.width, sh, 0, 0, c.width, c.height); } }
+  if (src) { const art = await loadImg(src); if (art) { const sh = Math.min(art.height, art.width * H / W), sw = sh * W / H, sy = (art.height - sh) * (cara === "back" ? 0.35 : 0.62); g.drawImage(art, (art.width - sw) / 2, sy, sw, sh, 0, 0, c.width, c.height); } }
   else if (style === "art") { const gr = g.createLinearGradient(0, c.height * .7, 0, c.height); gr.addColorStop(0, "rgba(34,95,100,0)"); gr.addColorStop(1, "rgba(22,56,74,.9)"); g.fillStyle = gr; g.fillRect(0, c.height * .7, c.width, c.height * .3); }
-  // marco dorado fino
-  g.save(); g.strokeStyle = ENV_GOLD; g.globalAlpha = .85; g.lineWidth = .45 * k; rr(g, 4 * k, 4 * k, c.width - 8 * k, c.height - 8 * k, 2 * k); g.stroke(); g.restore();
-  const logo = await loadImg(window.INSIGNIA_INV || "logo.png"), glow = style === "art";
+  g.save(); g.strokeStyle = ENV_GOLD; g.globalAlpha = .85; g.lineWidth = .45 * k * s; rr(g, 4 * s * k, 4 * s * k, c.width - 8 * s * k, c.height - 8 * s * k, 2 * s * k); g.stroke(); g.restore();
+  const logo = await loadImg(window.INSIGNIA_INV || "logo.png"), glow = style === "art", P = ENV_PAN(W, H, k);
   if (cara === "front") {
-    const m = 10 * k, lh = H * .27 * k; let lw = 0;
-    if (logo) { lw = logo.width * lh / logo.height; g.save(); envGlow(g, k, glow, 5); g.drawImage(logo, m, m, lw, lh); g.drawImage(logo, m, m, lw, lh); g.restore(); }
-    const tx = m + lw + 4 * k; g.textAlign = "left"; g.save(); envGlow(g, k, glow); g.fillStyle = ENV_NAVY;
-    g.font = `${Math.round(3.8 * k)}px ${ENV_SERIF}`; g.fillText("COLEGIO MARINA", tx, m + lh * .42); g.fillText("DE CHILE", tx, m + lh * .42 + 4.7 * k);
-    g.font = `${Math.round(2.4 * k)}px Arial`; g.fillStyle = "#2f5560"; g.fillText("C O N C E P C I Ó N", tx, m + lh * .42 + 10 * k); g.restore();
-    const { px, py, pw, ph } = ENV_PAN(W, H, k);
-    g.save(); g.fillStyle = "rgba(255,255,255,.9)"; g.strokeStyle = ENV_GOLD; g.lineWidth = .35 * k; rr(g, px, py, pw, ph, 2.5 * k); g.fill(); g.stroke(); g.restore();
-    g.textAlign = "center"; g.fillStyle = ENV_GOLD; g.font = `${Math.round(2 * k)}px Arial`; g.fillText("F A M I L I A   D E", px + pw / 2, py + ph * .2, pw - 6 * k);
-    g.fillRect(px + pw * .34, py + ph * .72, pw * .32, Math.max(1, k * .2));
+    const m = 10 * s * k, lh = Math.min(H * .30, 31 * s) * k; let lw = 0;
+    if (logo) { lw = logo.width * lh / logo.height; g.save(); envGlow(g, k, glow, 5 * s); g.drawImage(logo, m, m, lw, lh); g.drawImage(logo, m, m, lw, lh); g.restore(); }
+    const tx = m + lw + 4 * s * k; g.textAlign = "left"; g.save(); envGlow(g, k, glow, 4 * s); g.fillStyle = ENV_NAVY;
+    const f1 = Math.round(3.9 * s * k), ln = 4.8 * s * k, y1 = m + lh * .42;
+    if (P.wide) { g.font = `${f1}px ${ENV_SERIF}`; g.fillText("COLEGIO MARINA DE CHILE", tx, y1); g.font = `${Math.round(2.5 * s * k)}px Arial`; g.fillStyle = "#2f5560"; g.fillText("C O N C E P C I Ó N", tx, y1 + ln); }
+    else { g.font = `${f1}px ${ENV_SERIF}`; g.fillText("COLEGIO MARINA", tx, y1); g.fillText("DE CHILE", tx, y1 + ln); g.font = `${Math.round(2.5 * s * k)}px Arial`; g.fillStyle = "#2f5560"; g.fillText("C O N C E P C I Ó N", tx, y1 + ln + 5.2 * s * k); }
+    g.restore();
+    g.save(); g.fillStyle = "rgba(255,255,255,.9)"; g.strokeStyle = ENV_GOLD; g.lineWidth = .35 * k * s; rr(g, P.px, P.py, P.pw, P.ph, 2.5 * s * k); g.fill(); g.stroke(); g.restore();
+    g.textAlign = "center"; g.fillStyle = ENV_GOLD; g.font = `${Math.round(2 * s * k)}px Arial`; g.fillText("F A M I L I A   D E", P.px + P.pw / 2, P.py + P.ph * .2, P.pw - 6 * k);
+    g.fillRect(P.px + P.pw * .34, P.py + P.ph * .72, P.pw * .32, Math.max(1, k * .2));
   } else {
-    const cx = c.width / 2;
-    // solapa
-    g.save(); g.beginPath(); g.moveTo(4 * k, 4 * k); g.lineTo(cx, H * .43 * k); g.lineTo(c.width - 4 * k, 4 * k); g.closePath();
-    g.fillStyle = "rgba(255,255,255,.30)"; g.fill(); g.strokeStyle = ENV_GOLD; g.globalAlpha = .9; g.lineWidth = .4 * k; g.stroke(); g.restore();
-    // sello con la insignia
-    const r = 11 * k, sy = H * .43 * k;
-    g.save(); g.fillStyle = "#fffdf6"; g.strokeStyle = ENV_GOLD; g.lineWidth = .6 * k; g.shadowColor = "rgba(20,40,60,.3)"; g.shadowBlur = 3 * k; g.beginPath(); g.arc(cx, sy, r, 0, 7); g.fill(); g.shadowBlur = 0; g.stroke();
-    g.lineWidth = .25 * k; g.beginPath(); g.arc(cx, sy, r - 1.5 * k, 0, 7); g.stroke(); g.restore();
-    if (logo) { const lh = r * 1.45, lw = logo.width * lh / logo.height; g.drawImage(logo, cx - lw / 2, sy - lh / 2, lw, lh); }
-    // texto del evento
-    g.save(); envGlow(g, k, glow, 5); g.textAlign = "center"; g.fillStyle = ENV_NAVY;
-    g.font = `italic ${Math.round(3.4 * k)}px ${ENV_SERIF}`; if (!/^ceremonia/i.test(panelMeta ? panelMeta.type : "")) g.fillText("Ceremonia de", cx, H * .66 * k);
-    let tipo = panelMeta ? panelMeta.type : "", fs = Math.round(6.2 * k); do { g.font = `${fs}px ${ENV_SERIF}`; fs -= 2; } while (g.measureText(tipo).width > c.width * .82 && fs > 12);
-    g.fillText(tipo, cx, H * .66 * k + 8 * k, c.width * .86);
+    const cx = c.width / 2, tipY = H * (P.wide ? .46 : .43) * k, r = 11 * s * k;
+    g.save(); g.beginPath(); g.moveTo(4 * s * k, 4 * s * k); g.lineTo(cx, tipY); g.lineTo(c.width - 4 * s * k, 4 * s * k); g.closePath();
+    g.fillStyle = "rgba(255,255,255,.30)"; g.fill(); g.strokeStyle = ENV_GOLD; g.globalAlpha = .9; g.lineWidth = .4 * k * s; g.stroke(); g.restore();
+    g.save(); g.fillStyle = "#fffdf6"; g.strokeStyle = ENV_GOLD; g.lineWidth = .6 * k * s; g.shadowColor = "rgba(20,40,60,.3)"; g.shadowBlur = 3 * k; g.beginPath(); g.arc(cx, tipY, r, 0, 7); g.fill(); g.shadowBlur = 0; g.stroke();
+    g.lineWidth = .25 * k * s; g.beginPath(); g.arc(cx, tipY, r - 1.5 * s * k, 0, 7); g.stroke(); g.restore();
+    if (logo) { const lh = r * 1.45, lw = logo.width * lh / logo.height; g.drawImage(logo, cx - lw / 2, tipY - lh / 2, lw, lh); }
+    // texto del evento: ocupa el espacio que queda bajo el sello, ajustado al alto disponible
+    const top = tipY + r + 6 * s * k, avail = c.height - top - 8 * s * k, u = Math.min(1, avail / (31 * s * k));
+    g.save(); envGlow(g, k, glow, 5 * s); g.textAlign = "center"; g.fillStyle = ENV_NAVY;
+    const tipo = panelMeta ? panelMeta.type : "", ceremonia = /^ceremonia/i.test(tipo);
+    let y = top + 4 * s * k * u;
+    if (!ceremonia) { g.font = `italic ${Math.round(3.4 * s * k * u)}px ${ENV_SERIF}`; g.fillText("Ceremonia de", cx, y + 2.5 * s * k * u); y += 7 * s * k * u; }
+    let fs = Math.round(6.2 * s * k * u); do { g.font = `${fs}px ${ENV_SERIF}`; fs -= 2; } while (g.measureText(tipo).width > c.width * .84 && fs > 12);
+    g.fillText(tipo, cx, y + 5 * s * k * u, c.width * .86); y += 11 * s * k * u;
     const f = panelMeta ? (window.fechaLarga ? fechaLarga(panelMeta.day) : panelMeta.day) + (panelMeta.time ? " · " + panelMeta.time + " horas" : "") : "";
-    g.font = `${Math.round(3.5 * k)}px ${ENV_SERIF}`; g.fillText(f, cx, H * .66 * k + 15.5 * k, c.width * .86);
-    g.font = `${Math.round(2.9 * k)}px Arial`; g.fillStyle = "#2f5560"; g.fillText(panelMeta && panelMeta.place ? panelMeta.place : "Colegio Marina de Chile", cx, H * .66 * k + 21.5 * k, c.width * .86);
+    g.font = `${Math.round(3.5 * s * k * u)}px ${ENV_SERIF}`; g.fillText(f, cx, y + 2 * s * k * u, c.width * .86); y += 6.5 * s * k * u;
+    g.font = `${Math.round(2.9 * s * k * u)}px Arial`; g.fillStyle = "#2f5560"; g.fillText(panelMeta && panelMeta.place ? panelMeta.place : "Colegio Marina de Chile", cx, y + 1.5 * s * k * u, c.width * .86);
     g.restore();
   }
   return (_envBg[key] = c);
 }
 function envWrap(g, text, maxW) { const w = String(text).split(/\s+/), l = []; let row = ""; for (const x of w) { const n = row ? row + " " + x : x; if (row && g.measureText(n).width > maxW) { l.push(row); row = x; } else row = n; } if (row) l.push(row); return l; }
 async function envPagina(W, H, style, al, cara) {
-  await envFuente();
   const bg = await envBase(W, H, style, cara || "front"); if (cara === "back") return bg;
   const k = ENV_K, c = document.createElement("canvas"); c.width = bg.width; c.height = bg.height; const g = c.getContext("2d"); g.drawImage(bg, 0, 0);
-  const { px, py, pw, ph } = ENV_PAN(W, H, k);
-  g.textAlign = "center"; g.fillStyle = ENV_NAVY; let size = Math.round(H * .056 * k), lines;
+  const { px, py, pw, ph, s } = ENV_PAN(W, H, k);
+  g.textAlign = "center"; g.fillStyle = ENV_NAVY; let size = Math.round(6.4 * s * k), lines;
   for (; size >= 12; size -= 2) { g.font = `italic ${size}px ${ENV_SERIF}`; lines = envWrap(g, al.nombre, pw - 8 * k); if (lines.length <= 2 && lines.every(l => g.measureText(l).width <= pw - 8 * k)) break; }
   const lh = size * 1.12, y0 = py + ph * .47 - ((lines.length - 1) * lh) / 2 + size * .3;
   lines.forEach((l, i) => g.fillText(l, px + pw / 2, y0 + i * lh, pw - 8 * k));
-  g.font = `${Math.round(2.5 * k)}px Arial`; g.fillStyle = "#476d77"; g.fillText(al.curso || "", px + pw / 2, py + ph * .88, pw - 6 * k);
+  g.font = `${Math.round(2.5 * s * k)}px Arial`; g.fillStyle = "#476d77"; g.fillText(al.curso || "", px + pw / 2, py + ph * .88, pw - 6 * k);
   return c;
 }
-function envOpts() { const [w, h] = $("#envSize").value.split("x").map(Number); return { W: w, H: h, style: $("#envStyle").value, rev: $("#envRev").checked }; }async function envDatos() {
+/* Avisa si la invitación de 11 × 15 cm entra plana en el sobre elegido. */
+function envFit() {
+  const [w, h] = $("#envSize").value.split("x").map(Number), cabe = Math.min(w, h) >= 114 && Math.max(w, h) >= 154;
+  $("#envFit").textContent = cabe ? "✔ La invitación de 11 × 15 cm entra plana en este sobre." : "⚠ La invitación de 11 × 15 cm no entra plana en este sobre (necesita al menos 11,4 × 15,4 cm). Úsalo para tarjetas más pequeñas o con la invitación reducida o doblada.";
+}function envOpts() { const [w, h] = $("#envSize").value.split("x").map(Number); return { W: w, H: h, style: $("#envStyle").value, rev: $("#envRev").checked }; }async function envDatos() {
   const r = await apiPost("panel_family_list", {}); famData = r.alumnos; const cur = $("#envCurso").value || "*";
   const cursos = [...new Set(famData.map(a => a.curso))].sort((a, b) => a.localeCompare(b, "es"));
   $("#envCurso").innerHTML = `<option value="*">Todos los cursos</option>` + cursos.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(""); $("#envCurso").value = cursos.includes(cur) ? cur : "*";
@@ -2952,7 +2965,7 @@ async function envMuestra() {
     const c = await envPagina(o.W, o.H, o.style, al); $("#envPrev").src = c.toDataURL("image/jpeg", .85); $("#envPrev").hidden = false; if (o.rev) { $("#envPrev2").src = (await envPagina(o.W, o.H, o.style, al, "back")).toDataURL("image/jpeg", .85); $("#envPrev2").hidden = false; } else $("#envPrev2").hidden = true; msg.textContent = `${l.length} sobres con esta selección.`; }
   catch (e) { if (!onAuthFail(e)) msg.textContent = "✖ " + e.message; }
 }
-$("#envVer").onclick = envMuestra; $("#envSize").onchange = $("#envStyle").onchange = $("#envRev").onchange = $("#envCurso").onchange = () => { if (!$("#envPrev").hidden) envMuestra(); };
+$("#envVer").onclick = envMuestra; $("#envSize").addEventListener("change", envFit); envFit(); $("#envSize").onchange = $("#envStyle").onchange = $("#envRev").onchange = $("#envCurso").onchange = () => { if (!$("#envPrev").hidden) envMuestra(); };
 async function envGenerar(todos) {
   const msg = $("#envMsg"), b = $("#envPdf"), b2 = $("#envPdfAll"); b.disabled = b2.disabled = true; msg.textContent = "Preparando…";
   try {
