@@ -730,6 +730,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
   <section id="s-ajustes">
     <div class="card">
       <h2>Sesión</h2>
+      <p class="muted" style="margin:0 0 10px;font-size:12px">Versión de la página: <b>20261212u</b> · <a href="#" id="recarga">Forzar actualización</a></p>
       <p style="margin:0 0 12px"><b id="meName"></b><br><span class="muted" id="meRol"></span></p>
       <button id="btnLogout" class="sec" style="width:100%">Cerrar sesión</button>
     </div>
@@ -765,7 +766,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <div id="ov" role="alert"></div>
 <button id="ovX" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 
-<script src="config.js?v=20261212t"></script><script defer src="insignia.js?v=20261212t"></script><script src="modelo.js?v=20261212t"></script>
+<script src="config.js?v=20261212u"></script><script defer src="insignia.js?v=20261212u"></script><script src="modelo.js?v=20261212u"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -2981,6 +2982,7 @@ async function envMuestra() {
     const c = await envPagina(o.W, o.H, o.style, al); $("#envPrev").src = c.toDataURL("image/jpeg", .85); $("#envPrev").hidden = false; if (o.rev) { $("#envPrev2").src = (await envPagina(o.W, o.H, o.style, al, "back")).toDataURL("image/jpeg", .85); $("#envPrev2").hidden = false; } else $("#envPrev2").hidden = true; msg.textContent = `${l.length} sobres con esta selección.`; }
   catch (e) { if (!onAuthFail(e)) msg.textContent = "✖ " + e.message; }
 }
+$("#recarga").onclick = async e => { e.preventDefault(); try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); const rs = await (navigator.serviceWorker && navigator.serviceWorker.getRegistrations ? navigator.serviceWorker.getRegistrations() : []); for (const r of rs) await r.unregister(); } catch {} const u = new URL(location.href); u.searchParams.set("_", Date.now()); location.replace(u.toString()); };
 $("#envVer").onclick = envMuestra; $("#envSize").addEventListener("change", envFit); envFit(); $("#envSize").onchange = $("#envStyle").onchange = $("#envCol").onchange = $("#envRev").onchange = $("#envCurso").onchange = () => { if (!$("#envPrev").hidden) envMuestra(); };
 /* ── Word (.docx) sin librerías: ZIP mínimo + documento con una página por sobre, imagen a página completa ── */
 const _crcT = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
