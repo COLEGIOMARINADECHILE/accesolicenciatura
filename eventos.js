@@ -7,7 +7,11 @@ let events = [], admin = false, selected = "", tickets = [], batch = fresh(), st
 const url = localStorage.getItem("ceremonias.url") || window.CONFIG.APPS_SCRIPT_URL;
 async function api(action, body = {}) {
   if (!url) throw Error("Abre Configurar conexión y pega la URL de Eventos.");
-  const response = await fetch(url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action, pin, ...body})});
+  let response;
+  for (let k = 0; ; k++) {     // el servidor de Google a veces tarda en despertar: se reintenta antes de rendirse (solo lecturas)
+    try { response = await fetch(url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action, pin, ...body})}); break; }
+    catch (e) { if (action !== "event_list" || k >= 2) throw Error("No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."); await new Promise(r => setTimeout(r, 1500 * (k + 1))); }
+  }
   const data = await response.json();
   if (!data.ok) throw Error(data.error || "No se pudo completar la operación.");
   return data;
@@ -81,8 +85,21 @@ async function openEvent(id) {
     model=data.model || ""; libSel=""; el("cardStyle").value=model.startsWith("data:") ? "" : (model || "coleccion:costa"); preview(); el("report").hidden=!tickets.length; report();
   }
 }
-const coverOf = e => /licenciatura/i.test(e.type) ? "portada-licenciatura.jpg" : /transici|8[º°]|octavo/i.test(e.type) ? "portada-transicion.jpg" : "portada-general.jpg";
-function showManage(on) {   // «manage» (editar / crear ceremonias) solo existe para el administrador
+const ART = {"coleccion:costa":"costa-8.png","coleccion:hortensias":"hortensias-8.png"};
+const coverOf = e => e.cover || ART[e.model] || (/licenciatura/i.test(e.type) ? "portada-licenciatura.jpg" : /transici|8[º°]|octavo/i.test(e.type) ? "portada-transicion.jpg" : "portada-general.jpg");
+/* Portada de cada ceremonia = la imagen que se guardó para su invitación (miniatura liviana guardada en el servidor). */
+async function coverThumb(data) {
+  const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(Error("imagen")); i.src = data; });
+  const W = 480, H = 360, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+  const s = Math.max(W / img.width, H / img.height), w = img.width * s, h = img.height * s; g.drawImage(img, (W - w) / 2, 0, w, h);   // alineada arriba (título y arte)
+  let q = .72, u = c.toDataURL("image/jpeg", q); while (u.length > 45000 && q > .3) { q -= .08; u = c.toDataURL("image/jpeg", q); } return u;
+}
+async function backfillCovers(list) {      // ceremonias guardadas antes de esta mejora: se genera su portada una sola vez
+  for (const {e, im} of list.slice(0, 8)) {
+    try { const d = await api("event_detail", {id: e.id}); if (!/^data:image\//.test(d.model || "")) continue; const t = await coverThumb(d.model); await api("event_cover", {id: e.id, thumb: t}); e.cover = t; im.src = t; }
+    catch (err) { break; }
+  }
+}function showManage(on) {   // «manage» (editar / crear ceremonias) solo existe para el administrador
   el("libModels").hidden = on || !admin; on = on && admin; if (on && !(history.state && history.state.manage)) history.pushState({manage:1},""); el("manage").hidden = !on; el("gallery").hidden = on; el("hero").hidden = on;
   if (!on) stopCamera();
 }
@@ -101,13 +118,16 @@ function buildGallery() {
     const go = document.createElement("span"); go.className = "go"; go.textContent = "Entrar →";
     txt.append(h, p); if (note) txt.append(nt); txt.append(go); a.append(img, shade, txt); wrap.append(a);
     if (admin && editId !== undefined) { const b = document.createElement("button"); b.type = "button"; b.className = "evEdit"; b.textContent = "⚙ Editar"; b.onclick = () => run(async () => { await openEvent(editId); showManage(true); }); wrap.append(b); }
-    box.append(wrap);
+    box.append(wrap); return img;
   }
+  const faltan = [];
   for (const e of sorted) {
     const past = e.day < today, when = fechaLarga(e.day);
-    card("index.html?evento=" + encodeURIComponent(e.id), coverOf(e), e.type, when + (e.time ? " · " + e.time + " h" : ""), e.place,
+    const im = card("index.html?evento=" + encodeURIComponent(e.id), coverOf(e), e.type, when + (e.time ? " · " + e.time + " h" : ""), e.place,
       e.day === today ? "Hoy" : past ? "Realizada" : "Próxima", e.day === today ? "hoy" : past ? "" : "prox", past, e.id, e.qr === false ? "Invitación general · para " + (e.max || 2) + " personas" : "");
+    if (admin && e.img && !e.cover) faltan.push({e, im});
   }
+  backfillCovers(faltan);
   card("index.html?evento=original", "portada-licenciatura.jpg", "Licenciatura 2026", "Ceremonia original", "Control de ingreso de la licenciatura", "Original", "", false, undefined);
   if (admin) {
     const nw = document.createElement("button"); nw.type = "button"; nw.className = "evNew"; nw.innerHTML = "<span><b>+</b>Nueva ceremonia</span>";
@@ -119,7 +139,7 @@ async function load(preferred) {
   const data = await api("event_list"); events = data.events; admin = data.admin;
   el("events").replaceChildren(new Option(admin ? "Nueva ceremonia" : "Selecciona una ceremonia",""));
   for (const e of events) el("events").add(new Option(e.type+" · "+e.day+" · "+e.place,e.id));
-  el("login").hidden = true; el("desk").hidden = false; el("create").hidden = !admin; el("models").hidden = !admin;
+  el("login").hidden = true; el("desk").hidden = false; el("create").hidden = !admin;
   el("register").textContent = data.role !== "orden" ? "Registrar ingreso" : "Validar invitación";
   localStorage.setItem("ceremonias.pin",pin);
   buildGallery(); libLoad().catch(()=>{});
@@ -208,7 +228,8 @@ el("modelFile").onchange=()=>run(async()=>{
   model=data;el("cardStyle").value="";el("saveModel").disabled=false;preview();return "Revisa el diseño y pulsa Guardar modelo.";
 });
 async function saveModel(value){
-  await api("event_model",{id:selected,image:value});model=value;el("cardStyle").value=value.startsWith("data:") ? (libSel||"") : (value || "coleccion:costa");el("modelFile").value="";el("saveModel").disabled=true;preview();return "Modelo guardado para este evento.";
+  const thumb = /^data:image\//.test(value) ? await coverThumb(value).catch(()=>"") : "";
+  await api("event_model",{id:selected,image:value,thumb});model=value;el("cardStyle").value=value.startsWith("data:") ? (libSel||"") : (value || "coleccion:costa");el("modelFile").value="";el("saveModel").disabled=true;preview();return "Modelo guardado para este evento.";
 }
 el("saveModel").onclick=()=>run(()=>saveModel(model));
 el("defaultModel").onclick=()=>run(()=>saveModel(""));

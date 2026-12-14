@@ -580,6 +580,8 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
         <label class="pq"><input type="checkbox" data-pq="otros"> Otros invitados</label>
         <label class="pq"><input type="checkbox" data-pq="grad"> Entrada del propio estudiante <span class="muted">(1 por alumno; no es parte de las invitaciones de la familia)</span></label>
         <div class="row" style="margin:8px 0"><button class="sec sm" id="pqTodas">Todas</button><button class="sec sm" id="pqNinguna">Ninguna</button></div>
+        <label class="pq"><input type="checkbox" id="pqNuevas"> Solo las que aún no he descargado <span class="muted">(útil para imprimir a los alumnos cargados después)</span></label>
+        <p class="muted" style="margin:0 0 8px;font-size:12px"><a href="#" id="pqReset">Olvidar lo ya descargado</a></p>
         <button id="btnPdfAl" style="width:100%">Descargar PDF · 2 por hoja</button>
         <p class="muted" id="pdfAlMsg" style="margin:8px 0 0"></p>
       </div>
@@ -627,6 +629,8 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
           <label>Cantidad de invitaciones para esta persona</label><input id="cmpCant" type="number" min="1" max="10" value="1" inputmode="numeric">
           <input id="cmpTxt" placeholder="Mensaje adicional (opcional)" autocomplete="off" style="margin-top:8px">
           <div class="row" style="flex-wrap:wrap;margin-top:8px"><button id="cmpEnviar" style="flex:1 1 auto">Compartir y enviar por correo</button><button id="cmpMarcar" class="sec" style="flex:1 1 auto">Solo marcar como compartida</button></div>
+          <div class="row" style="flex-wrap:wrap;margin-top:8px"><button id="cmpImp" class="sec" style="flex:1 1 auto">⬇ Descargar para imprimir (PDF 11 × 15 cm, con líneas de corte)</button><button id="cmpDig" class="sec" style="flex:1 1 auto">⬇ Descargar digital (imágenes sin bordes)</button></div>
+          <p class="muted" style="margin:6px 0 0;font-size:12px"><b>Imprimir:</b> mismo tamaño que las invitaciones impresas, 2 por hoja A4. <b>Digital:</b> una imagen por invitación, sin márgenes ni marcas de corte (si son varias, vienen juntas en un .zip). En ambos casos quedan marcadas como compartidas.</p>
           <p class="muted" id="cmpMsg" style="margin:8px 0 0"></p>
         </div>
         <div class="row" id="estTabs" style="margin-bottom:8px"><button class="sec sm" data-e="all">Todas</button><button class="sec sm" data-e="pend">Sin enviar</button><button class="sec sm" data-e="env">Enviadas</button></div>
@@ -766,7 +770,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <div id="ov" role="alert"></div>
 <button id="ovX" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 
-<script src="config.js?v=20261212u"></script><script defer src="insignia.js?v=20261212u"></script><script src="modelo.js?v=20261212u"></script>
+<script src="config.js?v=20261212v"></script><script defer src="insignia.js?v=20261212v"></script><script src="modelo.js?v=20261212v"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -1007,6 +1011,8 @@ async function login(pin, silent) {
       panelMeta=r.evento; panelImage=r.modelo; window.INSIGNIA_INV=r.insignia||"";
       Object.assign(EV,{nombre:panelMeta.type,largo:panelMeta.type,fecha:(window.fechaLarga ? fechaLarga(panelMeta.day) : panelMeta.day.split("-").reverse().join("/"))+" · "+panelMeta.time,lugar:panelMeta.place});
       $("#app header h1").textContent=panelMeta.type;
+      { const fondo = /^data:image\//.test(panelImage||"") ? panelImage : panelImage==="coleccion:hortensias" ? "hortensias-8.png" : (panelImage==="coleccion:costa" || !panelImage) ? "costa-8.png" : "";
+        if (fondo) $("#app header").style.background = `linear-gradient(rgba(19,15,63,.74),rgba(19,15,63,.74)), url("${fondo}") center/cover no-repeat`; }
       $("#familyTools").hidden=!isAdmin();
     }
     enterApp(); return true;
@@ -2190,29 +2196,39 @@ function nuevasMail(invs, correo) {
     } catch (e) { if (!onAuthFail(e)) msg.textContent = "✖ " + e.message; } finally { b.disabled = false; }
   };
 }
-async function compartirExtras(conCorreo) {
+async function compartirExtras(conCorreo, modo) {
   const msg = $("#cmpMsg"), nombre = $("#cmpNom").value.trim().replace(/\s+/g, " "), n = Math.max(1, Math.min(10, +$("#cmpCant").value || 1)), correo = correoCompleto($("#cmpMail").value);
   if (nombre.split(" ").length < 2) { msg.textContent = "Escribe nombre y apellido de la persona."; return; }
   if (conCorreo && !correo) { msg.textContent = "Escribe el correo (nombre.apellido para @andaliensur.cl, o el correo completo de otro dominio)."; return; }
   const libres = invData.filter(i => i.tipo === "EXTRA" && !i.invitado && !i.entro).sort((a, b) => a.codigo.localeCompare(b.codigo));
   if (libres.length < n) { msg.textContent = `Solo quedan ${libres.length} extras sin asignar. Crea más arriba (tipo «Extra sin asignar»).`; return; }
   const sel = libres.slice(0, n);
-  if (!conCorreo && !confirm(`Se ${conCorreo ? "enviarán" : "marcarán como compartidas"} ${n} invitación(es) extra (${sel.map(i => i.codigo).join(", ")}) a ${nombre}${conCorreo ? " (" + correo + ")" : ""}.\nQuedarán marcadas como compartidas y no se incluirán al imprimir. ¿Continuar?`)) return;
-  $("#cmpEnviar").disabled = $("#cmpMarcar").disabled = true; msg.textContent = "Preparando…";
+  if (!conCorreo && !confirm(`Se ${modo ? "descargarán y marcarán como compartidas" : conCorreo ? "enviarán" : "marcarán como compartidas"} ${n} invitación(es) extra (${sel.map(i => i.codigo).join(", ")}) a ${nombre}${conCorreo ? " (" + correo + ")" : ""}.\nQuedarán marcadas como compartidas y no se incluirán al imprimir. ¿Continuar?`)) return;
+  const botonesCmp = ["#cmpEnviar", "#cmpMarcar", "#cmpImp", "#cmpDig"]; botonesCmp.forEach(s => $(s).disabled = true); msg.textContent = "Preparando…";
   try {
+    if (modo) {      // descarga para imprimir (tamaño real 11×15, 2 por hoja con líneas de corte) o digital (imágenes limpias, sin bordes de corte)
+      const items = sel.map(i => ({ ...i, invitado: nombre }));
+      if (modo === "imp") await pdfInvitaciones(items, "extras_" + slug(nombre), k => { msg.textContent = `Generando PDF… ${k} de ${n}`; });
+      else if (items.length === 1) await descargarPNG(items[0]);
+      else {
+        const files = []; for (let k = 0; k < items.length; k++) { msg.textContent = `Preparando imágenes… ${k + 1} de ${n}`; const c = await drawInvitation(items[k], false); files.push({ name: `Invitacion_${items[k].codigo}_${slug(nombre)}.png`, data: dataUrlBytes(c.toDataURL("image/png")) }); }
+        const z = new Blob([zipStore(files)], { type: "application/zip" }), a = document.createElement("a"); a.href = URL.createObjectURL(z); a.download = `Invitaciones_${slug(nombre)}.zip`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      }
+    }
     const body = { codes: sel.map(i => i.codigo), nombre, correo: conCorreo ? correo : "", saludo: saludoPara(nombre) || "Estimado/a", mensaje: $("#cmpTxt").value.trim() };
     if (conCorreo) { body.imagenes = []; for (const i of sel) { msg.textContent = `Preparando invitaciones… ${body.imagenes.length + 1} de ${n}`; body.imagenes.push(await imagenCorreo({ ...i, invitado: nombre })); } const bn = (await recortesCorreo()).banner; body.banner = bn; msg.textContent = "Mostrando vista previa…";
       if (!(await previaEnvio({ para: correo, asunto: asuntoInv(), resumen: `<b>${n} invitación(es)</b> para <b>${esc(nombre)}</b>; quedarán marcadas como compartidas (no se imprimen).`, html: htmlInvitacion({ saludo: body.saludo, nombre, cargo: "", mensaje: body.mensaje, butaca: "", imgs: body.imagenes, banner: bn }) }))) { msg.textContent = "Envío anulado: no se envió ni se marcó nada."; return; }
       msg.textContent = "Enviando…"; }
     const r = await apiPost("inv_compartir", body);
     sel.forEach(i => { i.invitado = nombre; i.correo = conCorreo ? correo : ""; i.enviado = r.enviado; });
-    msg.innerHTML = `✔ ${n} invitación(es) ${conCorreo ? "enviadas a <b>" + esc(correo) + "</b> y " : ""}marcadas como compartidas con <b>${esc(nombre)}</b>. No las imprimas.`;
+    msg.innerHTML = `✔ ${n} invitación(es) ${modo === "imp" ? "descargadas en PDF para imprimir y " : modo === "dig" ? "descargadas en formato digital y " : ""}${conCorreo ? "enviadas a <b>" + esc(correo) + "</b> y " : ""}marcadas como compartidas con <b>${esc(nombre)}</b>.${modo === "dig" ? " Envíalas como quieras (WhatsApp, correo…)." : modo === "imp" ? "" : " No las imprimas."}`;
     $("#cmpNom").value = $("#cmpMail").value = $("#cmpTxt").value = ""; $("#cmpCant").value = 1;
     await renderInvList(); loadCheck();
   } catch (e) { if (!onAuthFail(e)) msg.textContent = "✖ " + e.message; }
-  finally { $("#cmpEnviar").disabled = $("#cmpMarcar").disabled = false; }
+  finally { botonesCmp.forEach(s => $(s).disabled = false); }
 }
 $("#cmpEnviar").onclick = () => compartirExtras(true); $("#cmpMarcar").onclick = () => compartirExtras(false);
+$("#cmpImp").onclick = () => compartirExtras(false, "imp"); $("#cmpDig").onclick = () => compartirExtras(false, "dig");
 
 /* ───────── Invitaciones de alumnos en PDF: 2 por hoja (A4 horizontal, 11 × 15 cm) con líneas de corte ───────── */
 function fillPdfQue() {
@@ -2276,8 +2292,12 @@ async function pdfInvitaciones(items, nombre, progreso) {
   if (window.__PDF_CAPTURE) { window.__PDF_CAPTURE(doc); return; }
   doc.save("Invitaciones_" + slug(nombre) + "_2_por_hoja.pdf");
 }
+const impKey = () => "ceremonias." + (eventId || "original") + ".impresas";
+const impLeidas = () => { try { return new Set(JSON.parse(localStorage.getItem(impKey()) || "[]")); } catch { return new Set(); } };
+const impGuarda = codes => { try { const s = impLeidas(); codes.forEach(c => s.add(c)); localStorage.setItem(impKey(), JSON.stringify([...s])); } catch {} };
 const grupoPdf = i => i.tipo === "GRADUADO" ? "grad" : i.tipo === "ESPECIAL" ? (/@andaliensur\.cl$/i.test(i.correo || "") ? "func" : "otros") : (i.tipo === "EXTRA" || i.tipo === "ADICIONAL") ? "extra" : "al";
 $$("[data-pq]").forEach(c => c.onchange = () => { $("#pdfCurso").hidden = !$('[data-pq="al"]').checked; });
+$("#pqReset").onclick = e => { e.preventDefault(); try { localStorage.removeItem(impKey()); } catch {} $("#pdfAlMsg").textContent = "Listo: todas vuelven a figurar como no descargadas."; };
 $("#pqTodas").onclick = () => { $$("[data-pq]").forEach(c => c.checked = c.dataset.pq !== "grad"); $("#pdfCurso").hidden = false; };
 $("#pqNinguna").onclick = () => { $$("[data-pq]").forEach(c => c.checked = false); $("#pdfCurso").hidden = true; };
 $("#btnPdfAl").onclick = async () => {
@@ -2289,9 +2309,12 @@ $("#btnPdfAl").onclick = async () => {
     const orden = { al: 0, extra: 1, func: 2, otros: 3, grad: 4 };
     const items = (await api("inv_todas")).invitaciones.filter(i => { const g = grupoPdf(i); return quiere[g] && (g !== "al" || curso === "*" || i.curso === curso) && !(g === "extra" && i.tipo === "EXTRA" && i.invitado && !$("#pqComp").checked); })
       .sort((a, b) => (orden[grupoPdf(a)] - orden[grupoPdf(b)]) || (grupoPdf(a) === "al" ? a.ce.localeCompare(b.ce) || (a.numero - b.numero) : 0) || a.codigo.localeCompare(b.codigo));
-    if (!items.length) { msg.textContent = "No hay invitaciones para esa selección."; return; }
+    const ya = impLeidas(), nuevasSolo = $("#pqNuevas").checked, antes = items.length;
+    if (nuevasSolo) { for (let k = items.length - 1; k >= 0; k--) if (ya.has(items[k].codigo)) items.splice(k, 1); }
+    if (!items.length) { msg.textContent = nuevasSolo && antes ? `Las ${antes} invitaciones de esa selección ya se descargaron antes. Desmarca «Solo las que aún no he descargado» o usa «Olvidar lo ya descargado».` : "No hay invitaciones para esa selección."; return; }
     const nombre = Object.keys(quiere).filter(k => quiere[k]).map(k => ({ al: curso === "*" ? "alumnos" : curso, extra: "extras", func: "funcionarios", otros: "otros_invitados", grad: "entrada_estudiantes" }[k])).join("_");
     await pdfInvitaciones(items, nombre, k => { msg.textContent = `Generando… ${k} de ${items.length}`; });
+    impGuarda(items.map(i => i.codigo));
     msg.textContent = `✔ PDF listo: ${items.length} invitaciones en ${Math.ceil(items.length / 2)} hojas.`;
   } catch (e) { if (!onAuthFail(e)) msg.textContent = "✖ " + e.message; } finally { $("#btnPdfAl").disabled = false; }
 };function seg(w) { ["Alu", "Imp", "Team", "Ins"].forEach(k => { $("#seg" + k).classList.toggle("on", k.toLowerCase() === w); $("#pane" + k).hidden = k.toLowerCase() !== w; }); if (w === "team") loadFun(); else if (w === "ins") loadInsignias(); else if (w === "alu") loadAlu(); }
@@ -2616,7 +2639,7 @@ function emparejaLista(lista) {
 }
 let impAlu = [];
 $("#aluFile").onchange = async e => {
-  const out = $("#aluImpOut"), files = [...e.target.files]; if (!files.length) return; $("#aluImpOk").hidden = true; out.textContent = "Leyendo…";
+  const out = $("#aluImpOut"), files = [...e.target.files]; e.target.value = ""; if (!files.length) return; $("#aluImpOk").hidden = true; out.textContent = "Leyendo…";
   try {
     if (!gradData.length) await loadAlu();
     retiradosOmitidos = 0; let lista = []; for (const fl of files) lista = lista.concat(/\.pdf$/i.test(fl.name) ? await leerPdfLista(fl) : await leerTablaLista(fl));
@@ -2637,7 +2660,16 @@ $("#aluFile").onchange = async e => {
 $("#aluImpOk").onclick = async () => {
   const out = $("#aluImpOut"), items = impAlu.filter(x => panelMeta || x.g).map(x => x.g ? { code:x.g.codigo,rut:x.rut } : {nombre:x.nombre,curso:x.curso,rut:x.rut});
   $("#aluImpOk").disabled = true; out.textContent = "Guardando…";
-  try { const r = await apiPost("grad_ruts", { items }); out.textContent = `✔ ${r.creados || 0} estudiantes nuevos y ${r.actualizados} RUT actualizados.`; $("#aluImpOk").hidden = true; $("#aluFile").value = ""; await loadCheck(); await loadAlu(); }
+  try {
+    if (!items.length) { out.textContent = "No hay nada que cargar de esa lista."; return; }
+    const r = await apiPost("grad_ruts", { items }); let extra = "";
+    if (panelMeta && panelMeta.qr !== false) {     // los alumnos nuevos quedan listos para imprimir: se les crean sus invitaciones oficiales
+      const q = Math.max(1, Math.min(20, +$("#familyQty").value || 1));
+      try { const f = await apiPost("panel_family_new", { count: q }); extra = f.created ? ` Se crearon ${f.created} invitaciones oficiales (${q} por alumno sin invitaciones). Ya puedes descargarlas.` : ""; }
+      catch (e2) { extra = " Falta crear sus invitaciones: pulsa «Crear invitaciones a quienes no tienen» en Invitaciones" + (/desconoc/i.test(e2.message) ? " (antes actualiza Code.gs en Apps Script)." : "."); }
+    }
+    out.textContent = `✔ ${r.creados || 0} estudiantes nuevos y ${r.actualizados} RUT actualizados.` + extra; $("#aluImpOk").hidden = true; await loadCheck(); await loadAlu(); try { await refresh(true); loadFam(); } catch {}
+  }
   catch (er) { if (!onAuthFail(er)) out.textContent = "✖ " + er.message; } finally { $("#aluImpOk").disabled = false; }
 };$("#segAlu").onclick = () => seg("alu");
 $("#segImp").onclick = () => seg("imp"); $("#segTeam").onclick = () => seg("team"); $("#segIns").onclick = () => seg("ins");
@@ -2887,6 +2919,12 @@ function renderFam() {
   if (l.length > 300) box.insertAdjacentHTML("beforeend", `<p class="muted">Mostrando 300 de ${l.length}. Usa el buscador.</p>`);
 }
 $("#famBuscar").oninput = renderFam;
+$("#famAllBtn").insertAdjacentHTML("afterend", '<button class="sm sec" id="famNuevos" style="margin-top:8px;width:100%">Crear invitaciones a quienes no tienen</button>');
+$("#famNuevos").onclick = async () => {
+  const q = Math.max(1, Math.min(20, +$("#famAll").value || +$("#familyQty").value || 1)), b = $("#famNuevos"); b.disabled = true;
+  try { const r = await apiPost("panel_family_new", { count: q }); await loadCheck(); await loadFam(); $("#famResumen").textContent = r.created ? `Se crearon ${r.created} invitaciones (${q} por alumno sin invitaciones).` : "Todos los estudiantes ya tienen invitaciones."; }
+  catch (e) { if (!onAuthFail(e)) $("#famResumen").textContent = e.message + (/desconoc/i.test(e.message) ? " — Falta actualizar Code.gs en Apps Script y publicar una nueva versión." : ""); } finally { b.disabled = false; }
+};
 $("#famAllBtn").onclick = async () => {
   const n = +$("#famAll").value; if (!(n >= 1 && n <= 20)) { $("#famResumen").textContent = "Elige entre 1 y 20."; return; }
   if (!confirm("Todos los estudiantes quedarán con " + n + " invitaciones oficiales. Se quitarán las que sobren y no se hayan usado ni asignado. ¿Continuar?")) return;
@@ -3037,7 +3075,22 @@ function dataUrlBytes(u) { const b = atob(u.slice(u.indexOf(",") + 1)), a = new 
 $("#envPdf").onclick = () => envGenerar(false); $("#envPdfAll").onclick = () => envGenerar(true);
 /* ───────── Inicio ───────── */
 (async () => {
-  if (state.pin) { const ok = await login(state.pin, true); if (ok) return; }
+  if (state.pin) {
+    // Con sesión guardada NO se muestra el PIN: pantalla de verificación y hasta 3 intentos (Apps Script puede tardar en despertar).
+    const saved = state.pin, boot = document.createElement("div"); boot.id = "boot";
+    boot.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fcf8ed;color:#172e48;font:600 16px Georgia,serif;text-align:center;padding:20px";
+    boot.innerHTML = '<img src="logo.png" alt="" style="width:86px;height:auto"><div id="bootTxt">Verificando tu acceso…</div>';
+    $("#login").hidden = true; document.body.appendChild(boot);
+    let ok = false;
+    for (let k = 0; k < 3 && !ok; k++) {
+      ok = await login(saved, true); if (ok || !state.pin) break;
+      $("#bootTxt").textContent = "Conectando con el servidor… (intento " + (k + 2) + " de 3)"; await new Promise(r => setTimeout(r, 1800 * (k + 1)));
+    }
+    boot.remove(); if (ok) return;
+    $("#login").hidden = false;
+    if (state.pin) { $("#pin").value = saved; $("#loginMsg").textContent = "No se pudo conectar con el servidor. Tu PIN sigue guardado: pulsa Ingresar para reintentar."; }   // fallo de red, no de PIN
+    return;
+  }
   $("#login").hidden = false;
 })();
 </script>
