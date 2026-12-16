@@ -580,6 +580,8 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
         <label class="pq"><input type="checkbox" data-pq="otros"> Otros invitados</label>
         <label class="pq"><input type="checkbox" data-pq="grad"> Entrada del propio estudiante <span class="muted">(1 por alumno; no es parte de las invitaciones de la familia)</span></label>
         <div class="row" style="margin:8px 0"><button class="sec sm" id="pqTodas">Todas</button><button class="sec sm" id="pqNinguna">Ninguna</button></div>
+        <label>¿Cuáles imprimir?</label>
+        <select id="pdfLote" style="margin:4px 0 10px"><option value="*">Todas las que marqué abajo</option></select>
         <div style="margin:2px 0 12px;padding:10px;border:1px solid #ddd6f5;border-radius:12px;background:#faf8ff">
           <b style="font-size:14px">Imprimir solo las de un estudiante</b>
           <input id="pqAlu" list="dlAlumnos" placeholder="Escribe el nombre del estudiante y elígelo de la lista…" autocomplete="off" style="margin:6px 0">
@@ -776,7 +778,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <div id="ov" role="alert"></div>
 <button id="ovX" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 
-<script src="config.js?v=20261212w"></script><script defer src="insignia.js?v=20261212w"></script><script src="modelo.js?v=20261212w"></script>
+<script src="config.js?v=20261212x"></script><script defer src="insignia.js?v=20261212x"></script><script src="modelo.js?v=20261212x"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -2239,6 +2241,7 @@ $("#cmpImp").onclick = () => compartirExtras(false, "imp"); $("#cmpDig").onclick
 
 /* ───────── Invitaciones de alumnos en PDF: 2 por hoja (A4 horizontal, 11 × 15 cm) con líneas de corte ───────── */
 function fillPdfQue() {
+  try { llenaLote(); } catch {}
   const s = state.stats; if (!s) return; const sel = $("#pdfCurso").value;
   const cursos = s.cursos.map(c => c.curso).filter(c => c !== CURSO_ESPECIAL && c !== "Invitaciones extra");
   $("#pdfCurso").innerHTML = `<option value="*">Todos los cursos</option>` + cursos.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(""); if (sel) $("#pdfCurso").value = sel;
@@ -2302,6 +2305,15 @@ async function pdfInvitaciones(items, nombre, progreso) {
 const impKey = () => "ceremonias." + (eventId || "original") + ".impresas";
 const impLeidas = () => { try { return new Set(JSON.parse(localStorage.getItem(impKey()) || "[]")); } catch { return new Set(); } };
 const impGuarda = codes => { try { const s = impLeidas(); codes.forEach(c => s.add(c)); localStorage.setItem(impKey(), JSON.stringify([...s])); } catch {} };
+const loteKey = () => "ceremonias." + (eventId || "original") + ".lote";
+const loteLeer = () => { try { return JSON.parse(localStorage.getItem(loteKey()) || "null") || { codes: [], fecha: "" }; } catch { return { codes: [], fecha: "" }; } };
+function llenaLote(elegir) {
+  const s = $("#pdfLote"), actual = elegir || s.value, l = loteLeer(), mx = Math.max(5, ...(famData || []).map(a => a.total || 0));
+  let h = `<option value="*">Todas las que marqué abajo</option>`;
+  if (l.codes.length) h += `<option value="lote">★ Solo las ${l.codes.length} nuevas que generé${l.fecha ? " (" + esc(l.fecha) + ")" : ""}</option>`;
+  for (let k = 1; k <= mx; k++) h += `<option value="n:${k}">Solo la invitación Nº ${k} de cada familia</option>`;
+  s.innerHTML = h; s.value = [...s.options].some(o => o.value === actual) ? actual : "*";
+}
 const grupoPdf = i => i.tipo === "GRADUADO" ? "grad" : i.tipo === "ESPECIAL" ? (/@andaliensur\.cl$/i.test(i.correo || "") ? "func" : "otros") : (i.tipo === "EXTRA" || i.tipo === "ADICIONAL") ? "extra" : "al";
 $$("[data-pq]").forEach(c => c.onchange = () => { $("#pdfCurso").hidden = !$('[data-pq="al"]').checked; });
 $("#pqAluBtn").onclick = async () => {
@@ -2324,17 +2336,19 @@ $("#pqTodas").onclick = () => { $$("[data-pq]").forEach(c => c.checked = c.datas
 $("#pqNinguna").onclick = () => { $$("[data-pq]").forEach(c => c.checked = false); $("#pdfCurso").hidden = true; };
 $("#btnPdfAl").onclick = async () => {
   const msg = $("#pdfAlMsg"), quiere = {}; $$("[data-pq]").forEach(c => { quiere[c.dataset.pq] = c.checked; }); const curso = $("#pdfCurso").value;
-  if (!Object.values(quiere).some(Boolean)) { msg.textContent = "Marca al menos un grupo de invitaciones."; return; }
+  const selLote = $("#pdfLote").value;
+  if (!Object.values(quiere).some(Boolean) && selLote !== "lote") { msg.textContent = "Marca al menos un grupo de invitaciones."; return; }
   msg.textContent = "Preparando…"; $("#btnPdfAl").disabled = true;
   try {
     if (!window.jspdf) throw new Error("No se pudo cargar la librería de PDF (¿sin internet?)");
     const orden = { al: 0, extra: 1, func: 2, otros: 3, grad: 4 };
-    const items = (await api("inv_todas")).invitaciones.filter(i => { const g = grupoPdf(i); return quiere[g] && (g !== "al" || curso === "*" || i.curso === curso) && !(g === "extra" && i.tipo === "EXTRA" && i.invitado && !$("#pqComp").checked); })
+    const todas = (await api("inv_todas")).invitaciones, loteC = new Set(loteLeer().codes);
+    const items = (selLote === "lote" ? todas.filter(i => loteC.has(i.codigo) && (curso === "*" || i.curso === curso)) : todas).filter(i => selLote === "lote" || !(selLote.startsWith("n:") && grupoPdf(i) === "al" && Number(i.numero) !== +selLote.slice(2))).filter(i => selLote === "lote" || (() => { const g = grupoPdf(i); return quiere[g] && (g !== "al" || curso === "*" || i.curso === curso) && !(g === "extra" && i.tipo === "EXTRA" && i.invitado && !$("#pqComp").checked); })())
       .sort((a, b) => (orden[grupoPdf(a)] - orden[grupoPdf(b)]) || (grupoPdf(a) === "al" ? a.ce.localeCompare(b.ce) || (a.numero - b.numero) : 0) || a.codigo.localeCompare(b.codigo));
     const ya = impLeidas(), nuevasSolo = $("#pqNuevas").checked, antes = items.length;
     if (nuevasSolo) { for (let k = items.length - 1; k >= 0; k--) if (ya.has(items[k].codigo)) items.splice(k, 1); }
     if (!items.length) { msg.textContent = nuevasSolo && antes ? `Las ${antes} invitaciones de esa selección ya se descargaron antes. Desmarca «Solo las que aún no he descargado» o usa «Olvidar lo ya descargado».` : "No hay invitaciones para esa selección."; return; }
-    const nombre = Object.keys(quiere).filter(k => quiere[k]).map(k => ({ al: curso === "*" ? "alumnos" : curso, extra: "extras", func: "funcionarios", otros: "otros_invitados", grad: "entrada_estudiantes" }[k])).join("_");
+    const nombre = selLote === "lote" ? "nuevas" : Object.keys(quiere).filter(k => quiere[k]).map(k => ({ al: curso === "*" ? "alumnos" : curso, extra: "extras", func: "funcionarios", otros: "otros_invitados", grad: "entrada_estudiantes" }[k])).join("_");
     await pdfInvitaciones(items, nombre, k => { msg.textContent = `Generando… ${k} de ${items.length}`; });
     impGuarda(items.map(i => i.codigo));
     msg.textContent = `✔ PDF listo: ${items.length} invitaciones en ${Math.ceil(items.length / 2)} hojas.`;
@@ -2942,6 +2956,26 @@ function renderFam() {
 }
 $("#famBuscar").oninput = renderFam;
 $("#famAllBtn").insertAdjacentHTML("afterend", '<button class="sm sec" id="famNuevos" style="margin-top:8px;width:100%">Crear invitaciones a quienes no tienen</button>');
+$("#famNuevos").insertAdjacentHTML("afterend", '<div style="margin-top:12px;padding:10px;border:1px solid #ddd6f5;border-radius:12px;background:#faf8ff"><b style="font-size:14px">Agregar invitaciones a TODOS los estudiantes</b><p class="muted" style="margin:4px 0 8px;font-size:12.5px">Suma invitaciones nuevas a cada estudiante <b>sin tocar las que ya tiene</b>. Después podrás imprimir solo las nuevas.</p><div class="row"><input id="famPlusN" type="number" min="1" max="5" value="1" inputmode="numeric" style="max-width:80px" aria-label="Cantidad"><button class="sm" id="famPlus" style="flex:1">Agregar a todos</button></div></div>');
+$("#famPlus").onclick = async () => {
+  const n = Math.max(1, Math.min(5, +$("#famPlusN").value || 1)), b = $("#famPlus"), tot = famData.length;
+  if (!confirm(`Se agregará${n > 1 ? "n" : ""} ${n} invitación${n > 1 ? "es" : ""} más a cada uno de los ${tot} estudiantes (${tot * n} en total). Las que ya tienen no cambian.\n¿Continuar?`)) return;
+  b.disabled = true; const m = $("#famResumen"); m.textContent = "Creando…";
+  try {
+    let codes = [];
+    try { const r = await apiPost("panel_family_plus", { count: n }); codes = r.codes || []; }
+    catch (e) {
+      if (!/desconoc/i.test(e.message)) throw e;          // servidor sin actualizar: se hace estudiante por estudiante
+      const antes = new Set(); (await api("inv_todas")).invitaciones.forEach(i => antes.add(i.codigo));
+      for (let k = 0; k < famData.length; k++) { m.textContent = `Creando… ${k + 1} de ${famData.length} (conviene actualizar Code.gs para que sea más rápido)`; await apiPost("panel_family_set", { code: famData[k].codigo, count: famData[k].total + n }); }
+      codes = (await api("inv_todas")).invitaciones.map(i => i.codigo).filter(c => !antes.has(c));
+    }
+    const hoy = new Date().toLocaleString("es-CL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    try { localStorage.setItem(loteKey(), JSON.stringify({ codes, fecha: hoy })); } catch {}
+    await loadCheck(); await loadFam(); llenaLote("lote");
+    m.innerHTML = `✔ Se crearon <b>${codes.length}</b> invitaciones nuevas. Ve a «Descargar invitaciones para imprimir», deja elegido <b>«Solo las ${codes.length} nuevas que generé»</b> y descarga el PDF.`;
+  } catch (e) { if (!onAuthFail(e)) m.textContent = "✖ " + e.message; } finally { b.disabled = false; }
+};
 $("#famNuevos").onclick = async () => {
   const q = Math.max(1, Math.min(20, +$("#famAll").value || +$("#familyQty").value || 1)), b = $("#famNuevos"); b.disabled = true;
   try { const r = await apiPost("panel_family_new", { count: q }); await loadCheck(); await loadFam(); $("#famResumen").textContent = r.created ? `Se crearon ${r.created} invitaciones (${q} por alumno sin invitaciones).` : "Todos los estudiantes ya tienen invitaciones."; }
