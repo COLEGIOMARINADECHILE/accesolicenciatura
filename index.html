@@ -522,7 +522,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
   </section>
 
   <section id="s-inv">
-    <div id="paneInv"><div class="card" id="famCard" hidden><h2>Invitaciones oficiales por estudiante</h2><p class="muted" style="margin:0 0 8px">Son las invitaciones de las familias, una lista por estudiante. Cambia la cantidad con − y + y pulsa Guardar. Las que ya se usaron o se asignaron no se borran.</p><div class="row" style="margin-bottom:8px"><input id="famAll" type="number" min="1" max="20" value="2" style="max-width:90px"><button class="sm" id="famAllBtn">Poner esta cantidad a todos</button></div><input id="famBuscar" placeholder="Buscar estudiante o curso…" autocomplete="off" style="margin:0 0 8px"><p class="muted" id="famResumen" style="margin:0 0 8px"></p><div id="famList"></div></div><div class="card"><h2>Ceremonias guardadas</h2><a href="eventos.html">Administrar eventos e invitaciones →</a></div>
+    <div id="paneInv"><div class="card" id="famCard" hidden><h2>Invitaciones oficiales por estudiante</h2><p class="muted" style="margin:0 0 8px">Son las invitaciones de las familias, una lista por estudiante. Cambia la cantidad con − y + y pulsa Guardar. Las que ya se usaron o se asignaron no se borran.</p><div class="row" style="margin-bottom:8px;align-items:center"><input id="famAll" type="number" min="1" max="20" value="2" style="flex:0 0 80px;width:80px;max-width:80px;margin:0"><button class="sm" id="famAllBtn" style="flex:1 1 auto">Poner esta cantidad a todos</button></div><input id="famBuscar" placeholder="Buscar estudiante o curso…" autocomplete="off" style="margin:0 0 8px"><p class="muted" id="famResumen" style="margin:0 0 8px"></p><div id="famList"></div></div><div class="card"><h2>Ceremonias guardadas</h2><a href="eventos.html">Administrar eventos e invitaciones →</a></div>
       <div class="card">
         <h2>Invitaciones adicionales, extras e invitados especiales</h2>
         <div class="opt">
@@ -616,7 +616,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
         <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="envRev" checked style="width:auto"> Incluir el reverso del sobre (impresión a doble cara)</label>
         <img id="envPrev" alt="Vista previa del frente" style="width:100%;margin-top:10px;border-radius:10px;border:1px solid var(--line)" hidden>
         <img id="envPrev2" alt="Vista previa del reverso" style="width:100%;margin-top:6px;border-radius:10px;border:1px solid var(--line)" hidden>
-        <div class="row" style="margin-top:8px"><button class="sm sec" id="envVer">Ver muestra</button><button class="sm" id="envPdf">Descargar el curso elegido</button><button class="sm" id="envPdfAll">Descargar TODOS los sobres juntos</button></div>
+        <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="sm sec" id="envVer" style="flex:1 1 auto">Ver muestra</button><button class="sm" id="envPdf" style="flex:1 1 auto">Descargar el curso elegido</button><button class="sm" id="envPdfAll" style="flex:1 1 auto">Descargar TODOS los sobres juntos</button></div>
         <p class="muted" id="envMsg" style="margin:8px 0 0"></p>
         <details style="margin-top:8px"><summary>Cómo imprimirlos bien</summary><ul class="muted" style="margin:6px 0 0 18px;padding:0">
           <li>Haz primero una prueba en una hoja común y mírala sobre un sobre real.</li>
@@ -778,7 +778,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <div id="ov" role="alert"></div>
 <button id="ovX" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 
-<script src="config.js?v=20261212x"></script><script defer src="insignia.js?v=20261212x"></script><script src="modelo.js?v=20261212x"></script>
+<script src="config.js?v=20261212y"></script><script defer src="insignia.js?v=20261212y"></script><script src="modelo.js?v=20261212y"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -2955,8 +2955,8 @@ function renderFam() {
   if (l.length > 300) box.insertAdjacentHTML("beforeend", `<p class="muted">Mostrando 300 de ${l.length}. Usa el buscador.</p>`);
 }
 $("#famBuscar").oninput = renderFam;
-$("#famAllBtn").insertAdjacentHTML("afterend", '<button class="sm sec" id="famNuevos" style="margin-top:8px;width:100%">Crear invitaciones a quienes no tienen</button>');
-$("#famNuevos").insertAdjacentHTML("afterend", '<div style="margin-top:12px;padding:10px;border:1px solid #ddd6f5;border-radius:12px;background:#faf8ff"><b style="font-size:14px">Agregar invitaciones a TODOS los estudiantes</b><p class="muted" style="margin:4px 0 8px;font-size:12.5px">Suma invitaciones nuevas a cada estudiante <b>sin tocar las que ya tiene</b>. Después podrás imprimir solo las nuevas.</p><div class="row"><input id="famPlusN" type="number" min="1" max="5" value="1" inputmode="numeric" style="max-width:80px" aria-label="Cantidad"><button class="sm" id="famPlus" style="flex:1">Agregar a todos</button></div></div>');
+$("#famAllBtn").parentElement.insertAdjacentHTML("afterend", '<button class="sm sec" id="famNuevos" style="display:block;width:100%;margin:0 0 10px">Crear invitaciones a quienes no tienen</button>');
+$("#famNuevos").insertAdjacentHTML("afterend", '<div style="margin:0 0 12px;padding:12px;border:1px solid #ddd6f5;border-radius:12px;background:#faf8ff"><b style="font-size:14px">Agregar invitaciones a TODOS los estudiantes</b><p class="muted" style="margin:4px 0 8px;font-size:12.5px">Suma invitaciones nuevas a cada estudiante <b>sin tocar las que ya tiene</b>. Después podrás imprimir solo las nuevas.</p><div class="row" style="align-items:center"><input id="famPlusN" type="number" min="1" max="5" value="1" inputmode="numeric" style="flex:0 0 80px;width:80px;max-width:80px;margin:0" aria-label="Cantidad"><button class="sm" id="famPlus" style="flex:1 1 auto">Agregar a todos</button></div></div>');
 $("#famPlus").onclick = async () => {
   const n = Math.max(1, Math.min(5, +$("#famPlusN").value || 1)), b = $("#famPlus"), tot = famData.length;
   if (!confirm(`Se agregará${n > 1 ? "n" : ""} ${n} invitación${n > 1 ? "es" : ""} más a cada uno de los ${tot} estudiantes (${tot * n} en total). Las que ya tienen no cambian.\n¿Continuar?`)) return;
