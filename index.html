@@ -664,6 +664,13 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
         <h2>Estudiantes</h2>
         <p class="muted" style="margin:0 0 8px">Cada estudiante tiene su propio QR y su butaca. Cuenta como asistente y aparece ocupado en el mapa. Control de acceso y administradores pueden marcar a quien <b>no asiste</b>.</p>
         <div class="row"><button class="sm" id="aluCrear">Crear lista desde los alumnos</button><button class="sm sec" id="aluNuevo">+ Agregar alumno</button><button class="sm sec" id="aluAuto">Asignar butacas en orden</button><button class="sm danger" id="aluQuitaX">Quitar los agregados a mano</button><button class="sm danger" id="aluQuitarSel" hidden>Quitar marcados (retirados)</button><button class="sm sec" id="aluNombres" hidden>Ordenar nombres: nombres primero</button></div>
+        <div style="margin:10px 0;padding:10px;border:1px solid #ddd6f5;border-radius:12px;background:#faf8ff">
+          <b style="font-size:14px">Cambiar el curso de varios estudiantes</b>
+          <p class="muted" style="margin:4px 0 8px;font-size:12.5px">Ejemplo: los que aparecen «Sin curso». Filtra la lista por curso, pulsa <b>Marcar los que se ven</b>, escribe el curso nuevo (Kínder A, Pre-kínder…) y pulsa Cambiar. También puedes editar el curso de uno solo en su tarjeta.</p>
+          <div class="row" style="flex-wrap:wrap"><button class="sm sec" id="aluSelVis" style="flex:1 1 auto">Marcar los que se ven</button><button class="sm sec" id="aluSelNada2" style="flex:1 1 auto">Desmarcar</button></div>
+          <div class="row" style="flex-wrap:wrap;margin-top:8px;align-items:center"><input id="aluCursoNuevo" list="dlCursos" placeholder="Curso nuevo (ej. Kínder A)" autocomplete="off" style="flex:2 1 160px;margin:0"><button class="sm" id="aluCursoSel" style="flex:1 1 auto">Cambiar curso a los marcados</button></div>
+          <datalist id="dlCursos"></datalist><span class="muted" id="aluCursoMsg"></span>
+        </div>
         <div id="aluNuevoBox" class="mailrow" style="display:none"><input id="anNom" placeholder="Nombre completo (Nombres y apellidos)" autocomplete="off"><input id="anCur" placeholder="Curso (ej. 4°A)" autocomplete="off"><input id="anRut" placeholder="RUT (ej. 12.345.678-9 o 100.000.000-5)" autocomplete="off" inputmode="text"><button class="sm" id="anOk">Guardar alumno</button><span class="muted" id="anMsg"></span></div>
         <p class="muted" id="aluMsg" style="margin:8px 0 0"></p>
       </div>
@@ -778,7 +785,7 @@ input,select{background:color-mix(in srgb,var(--card) 80%,var(--bg));border:1px 
 <div id="ov" role="alert"></div>
 <button id="ovX" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 
-<script src="config.js?v=20261212y"></script><script defer src="insignia.js?v=20261212y"></script><script src="modelo.js?v=20261212y"></script>
+<script src="config.js?v=20261212z"></script><script defer src="insignia.js?v=20261212z"></script><script src="modelo.js?v=20261212z"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -2514,15 +2521,16 @@ function renderAlu() {
   if (sc.value && sc.value !== "*") l = l.filter(g => g.curso === sc.value);
   if (gradFiltro === "falta") l = l.filter(g => !g.butaca); if (gradFiltro === "aus") l = l.filter(g => estadoG(g) === "aus");
   l.sort((a, b) => a.curso.localeCompare(b.curso, "es") || a.nombre.localeCompare(b.nombre, "es"));
+  { const base = ["Pre-kínder A", "Pre-kínder B", "Kínder A", "Kínder B", "1° básico A", "8° básico A", "4° medio A"]; $("#dlCursos").innerHTML = [...new Set([...cursos.filter(c => c && c !== "Sin curso"), ...base])].map(c => `<option value="${esc(c)}">`).join(""); }
   lastVis = l; const box = $("#aluList"); box.innerHTML = l.length ? (q ? `<p class="muted">${l.length} resultado(s)</p>` : "") : `<p class="muted">Sin resultados.</p>`;
   let prevCurso = null;
   l.slice(0, 400).forEach(g => {
     if (g.curso !== prevCurso) { prevCurso = g.curso; const n = l.filter(x => x.curso === g.curso), h = document.createElement("h3"); h.className = "cursohd"; h.textContent = `${g.curso} · ${n.length} alumnos · ${n.filter(x => x.rut).length} con RUT`; box.appendChild(h); }
     const st = estadoG(g), div = document.createElement("div"); div.className = "agrad"; div.dataset.cod = g.codigo;
     div.innerHTML = `<div class="t"><label style="display:flex;gap:8px;align-items:flex-start;margin:0;color:var(--ink)"><input type="checkbox" data-sel style="width:auto;margin-top:4px"${gradSel.has(g.codigo) ? " checked" : ""}><span><b>${esc(g.nombre)}</b><br><span class="muted">${esc(g.curso)} · ${esc(g.codigo)}</span></span></label><span class="chip ${st}">${st === "aus" ? "Ausente" : st === "ok" ? "✔ Confirmado (QR)" : "Esperado"}</span></div>
-      <input class="rut" placeholder="RUT (ej. 12345678-9)" value="${esc(g.rut || "")}" autocomplete="off"><div class="muted" data-c>${g.rut ? "✉ " + esc(rutCorreo(g.rut)) : "Sin RUT: no se puede enviar correo"}${g.enviado ? " · enviado " + esc(String(g.enviado).slice(0, 16).replace("T", " ")) : ""}</div>
+      <input class="rut" placeholder="RUT (ej. 12345678-9)" value="${esc(g.rut || "")}" autocomplete="off"><input class="cur" list="dlCursos" placeholder="Curso (ej. Kínder A)" value="${esc(g.curso || "")}" autocomplete="off" style="margin-top:6px"><div class="muted" data-c>${g.rut ? "✉ " + esc(rutCorreo(g.rut)) : "Sin RUT: no se puede enviar correo"}${g.enviado ? " · enviado " + esc(String(g.enviado).slice(0, 16).replace("T", " ")) : ""}</div>
       <div class="muted">🪑 ${g.butaca ? esc(butacaTxt(g.butaca)) : "Sin butaca asignada"}</div>
-      <div class="acts"><button class="sm sec" data-a="rut">Guardar RUT</button><button class="sm sec" data-a="seat">Butaca en mapa</button>${g.butaca ? `<button class="sm sec" data-a="noseat">Quitar butaca</button>` : ""}<button class="sm sec" data-a="aus">${st === "aus" ? "Quitar ausencia" : "Marcar ausente"}</button>${st !== "ok" && st !== "aus" ? `<button class="sm sec" data-a="in">Marcar llegada</button>` : ""}<button class="sm sec" data-a="prev">Vista previa</button><button class="sm" data-a="mail">Enviar correo</button><button class="sm danger" data-a="x"${panelMeta && isAdmin() ? "" : " hidden"}>Quitar (retirado)</button></div><span class="muted" data-m></span>`;
+      <div class="acts"><button class="sm sec" data-a="rut">Guardar RUT</button><button class="sm sec" data-a="curso">Guardar curso</button><button class="sm sec" data-a="seat">Butaca en mapa</button>${g.butaca ? `<button class="sm sec" data-a="noseat">Quitar butaca</button>` : ""}<button class="sm sec" data-a="aus">${st === "aus" ? "Quitar ausencia" : "Marcar ausente"}</button>${st !== "ok" && st !== "aus" ? `<button class="sm sec" data-a="in">Marcar llegada</button>` : ""}<button class="sm sec" data-a="prev">Vista previa</button><button class="sm" data-a="mail">Enviar correo</button><button class="sm danger" data-a="x"${panelMeta && isAdmin() ? "" : " hidden"}>Quitar (retirado)</button></div><span class="muted" data-m></span>`;
     const m = div.querySelector("[data-m]"), say = s => { m.textContent = s; };
     div.querySelector("[data-sel]").onchange = e => { e.target.checked ? gradSel.add(g.codigo) : gradSel.delete(g.codigo); };
     const guarda = async fn => { say("Guardando…"); try { await fn(); } catch (e) { if (!onAuthFail(e)) say("✖ " + e.message); } };
@@ -2530,6 +2538,10 @@ function renderAlu() {
       if (!confirm("¿Quitar a " + g.nombre + " de esta ceremonia?\nSe borran también sus invitaciones oficiales. Úsalo para estudiantes retirados.")) { say(""); return; }
       const r = await apiPost("grad_remove", { codes: [g.codigo] }); if (r.omitidos) { say("No se puede quitar: ya registró ingreso."); return; }
       gradSel.delete(g.codigo); await loadCheck(); await loadAlu(); loadFam();
+    });
+    div.querySelector('[data-a="curso"]').onclick = () => guarda(async () => {
+      const v = div.querySelector(".cur").value.trim().replace(/\s+/g, " "); if (!v) { say("Escribe el curso."); return; }
+      await api("grad_edit", { code: g.codigo, curso: v }); g.curso = v; await loadCheck(); loadFam(); renderAlu();
     });
     div.querySelector('[data-a="rut"]').onclick = () => guarda(async () => { const v = div.querySelector(".rut").value.trim(); await api("grad_edit", { code: g.codigo, rut: v }); g.rut = v; g.correo = rutCorreo(v); say("✔ RUT guardado"); div.querySelector("[data-c]").textContent = g.rut ? "✉ " + g.correo : "Sin RUT"; });
     div.querySelector('[data-a="seat"]').onclick = () => mapaButaca(g.butaca, k => guarda(async () => { await apiPost("grad_butacas", { map: { [g.codigo]: k } }); g.butaca = k; const r = recG(g); if (r) r.b = k; sala.plan = null; updateSala(true); renderAlu(); }), g.codigo, true);
@@ -2565,6 +2577,19 @@ $("#aluQuitarSel").onclick = async () => {
   if (!confirm("¿Quitar a " + codes.length + " estudiante(s) de esta ceremonia, con sus invitaciones oficiales? No se puede deshacer.")) return;
   try { const r = await apiPost("grad_remove", { codes }); gradSel.clear(); await loadCheck(); await loadAlu(); loadFam(); $("#aluMsg").textContent = r.quitados + " estudiantes quitados" + (r.omitidos ? " · " + r.omitidos + " no se quitaron porque ya ingresaron" : "") + "."; }
   catch (e) { if (!onAuthFail(e)) $("#aluMsg").textContent = e.message; }
+};
+$("#aluSelVis").onclick = () => { lastVis.forEach(g => gradSel.add(g.codigo)); renderAlu(); $("#aluCursoMsg").textContent = `${gradSel.size} estudiantes marcados.`; };
+$("#aluSelNada2").onclick = () => { gradSel.clear(); renderAlu(); $("#aluCursoMsg").textContent = "Sin marcados."; };
+$("#aluCursoSel").onclick = async () => {
+  const v = $("#aluCursoNuevo").value.trim().replace(/\s+/g, " "), codes = [...gradSel], m = $("#aluCursoMsg"), b = $("#aluCursoSel");
+  if (!v) { m.textContent = "Escribe el curso nuevo."; return; } if (!codes.length) { m.textContent = "Marca primero a los estudiantes (casilla de cada uno o «Marcar los que se ven»)."; return; }
+  if (!confirm(`${codes.length} estudiante(s) pasarán al curso «${v}», con sus invitaciones. ¿Continuar?`)) return;
+  b.disabled = true; m.textContent = "Guardando…";
+  try {
+    try { await apiPost("grad_curso", { codes, curso: v }); }
+    catch (e) { if (!/desconoc/i.test(e.message)) throw e; for (let k = 0; k < codes.length; k++) { m.textContent = `Guardando… ${k + 1} de ${codes.length} (conviene actualizar Code.gs: así es más rápido)`; await api("grad_edit", { code: codes[k], curso: v }); } }
+    gradSel.clear(); await loadCheck(); await loadAlu(); try { loadFam(); } catch {} $("#aluCurso").value = "*"; renderAlu(); m.textContent = `✔ ${codes.length} estudiantes ahora están en «${v}».`;
+  } catch (e) { if (!onAuthFail(e)) m.textContent = "✖ " + e.message; } finally { b.disabled = false; }
 };
 $("#aluBuscar").oninput = renderAlu; $("#aluCurso").onchange = renderAlu;
 $$("#aluTabs button").forEach(b => b.onclick = () => { gradFiltro = b.dataset.af; renderAlu(); });
@@ -2645,7 +2670,7 @@ async function leerPdfLista(file) {
     tc.items.forEach(it => { if (!it.str.trim()) return; const y = Math.round(it.transform[5]); let r = rows.find(r => Math.abs(r.y - y) <= 2); if (!r) rows.push(r = { y, it: [] }); r.it.push(it); });
     rows.sort((a, b) => b.y - a.y).forEach(r => {
       const line = r.it.sort((a, b) => a.transform[4] - b.transform[4]).map(i => i.str.trim()).join(" ").replace(/\s+/g, " ");
-      const mc = /Curso\s*:?.*?(\d{1,2}\s*[°º]?\s*(?:medio|b[áa]sico)\s*[A-Za-z]?)/i.exec(line); if (mc) { curso = mc[1].replace(/\s+/g, " ").replace(/medio\s*([a-z])$/i, (m, l) => "medio " + l.toUpperCase()); secRet = false; }
+      const mc = /Curso\s*:?.*?((?:\d{1,2}\s*[°º]?\s*(?:medio|b[áa]sico)|(?:pre\s*-?\s*)?k[ií]nder|(?:nivel\s+)?medio\s+(?:menor|mayor)|nt\s*[12]|transici[oó]n\s*[12]?|play\s*group)(?:\s*[A-Za-z]\b)?)/i.exec(line); if (mc) { curso = mc[1].replace(/\s+/g, " ").replace(/^pre\s*-?\s*k/i, "Pre-k").replace(/^k[ií]nder/i, "Kínder").replace(/(medio|b[áa]sico|k[ií]nder|menor|mayor|nt\s?\d)\s*([a-z])$/i, (m, w, l) => w + " " + l.toUpperCase()); secRet = false; }
       const m = /^\d+\s+(\d{1,3}\.?\d{3}\.?\d{3}-[\dKk])\s+(.+?)\s+\d{1,2}\s+\d{2}\/\d{2}\/\d{4}/.exec(line);
       if (!m && esRetirado(line)) secRet = true;          // encabezado «Retirados»: todo lo que sigue en ese curso no va
       if (m) { if (secRet || esRetirado(line)) retiradosOmitidos++; else out.push({ rut: m[1].replace(/\./g, "").toUpperCase(), nombre: m[2].trim(), curso }); }
